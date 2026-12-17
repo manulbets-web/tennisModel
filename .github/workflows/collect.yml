@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "space-separated: kalshi kalshi_events kalshi_candles kalshi_prematch novig players results"
+        description: "space-separated: kalshi kalshi_events kalshi_candles kalshi_prematch novig novig_history players results"
         default: "kalshi novig players results"
       kalshi_cmd:
         description: "all (markets, events, then trades) | markets | events | trades"
@@ -216,3 +216,36 @@ jobs:
       - name: commit
         if: always()
         run: .github/commit.sh "data/raw/kalshi/prematch data/raw/kalshi/prematch_done_${{ matrix.shard }}.csv" kalshi-prematch-${{ matrix.shard }}
+
+  novig_history:
+    needs: plan
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' novig_history ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency: {group: collect-novig-history, cancel-in-progress: false}
+    env:
+      NOVIG_KEY_ID: ${{ secrets.NOVIG_KEY_ID }}
+      NOVIG_PRIVATE_KEY: ${{ secrets.NOVIG_PRIVATE_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: names, lines and settlements of past Novig markets (signed, read-only key)
+        continue-on-error: true
+        run: python scrapers/novig_history.py --max-minutes ${{ needs.plan.outputs.max_minutes }}
+      - name: commit
+        if: always()
+        run: .github/commit.sh data/raw/novig/history novig-history
+      - name: chain
+        if: always() && needs.plan.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAXMIN: ${{ needs.plan.outputs.max_minutes }}
+        run: |
+          L=$(cat data/raw/novig/history/history_left.txt 2>/dev/null || echo 0)
+          R=$(python -c "import json;print(json.load(open('data/raw/novig/history/summary.json')).get('restricted'))" 2>/dev/null || echo False)
+          echo "$L left; restricted=$R"
+          if [ "$L" -gt 0 ] && [ "$R" != "True" ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/collect.yml/dispatches" -f ref=main -f "inputs[jobs]=novig_history" -f "inputs[chain]=true" -f "inputs[max_minutes]=$MAXMIN"
+          fi
