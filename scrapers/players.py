@@ -9,11 +9,12 @@
   espn         ESPN's public tennis scoreboard, one request per tour and day:
                tour-level matches with players, winners and set scores
                -> data/raw/espn/{atp,wta}_<year>.jsonl.gz
-  tennisdata   tennis-data.co.uk yearly ATP/WTA files (results, rankings, closing odds
-               from several books, Pinnacle among them) -> data/raw/tennis_data/
+
+tennis-data.co.uk is not used: it refuses our requests and keeps copyright in its files.
+Valuebetennis (scrapers/results.py) supplies results with Pinnacle odds instead.
 
 Usage (GitHub Actions):
-    python scrapers/players.py github espn tennisdata
+    python scrapers/players.py github espn
 """
 from __future__ import annotations
 
@@ -39,8 +40,6 @@ FIRST_YEAR = 2018
 # prediction models.
 REPOS = ["JeffSackmann/tennis_atp", "JeffSackmann/tennis_wta", "Aneeshers/tennis-sackmann-archive"]
 KEEP = re.compile(r"(players|rankings_current|rankings_20s|matches|ongoing|^\d{4}\.csv$)", re.I)
-BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
-              "Chrome/131.0 Safari/537.36")
 
 
 def _year_ok(name: str) -> bool:
@@ -90,7 +89,7 @@ def github() -> None:
 
 def espn(start: str = "2025-01-01") -> None:
     """ESPN's public scoreboard: one request per tour and day; days already saved are skipped."""
-    http = Http(delay=0.35, ua=BROWSER_UA)
+    http = Http(delay=0.35)
     out = RAW / "espn"
     out.mkdir(parents=True, exist_ok=True)
     end = dt.date.today() - dt.timedelta(days=1)
@@ -127,35 +126,13 @@ def espn(start: str = "2025-01-01") -> None:
         print("rankings:", repr(e)[:120], flush=True)
 
 
-def tennisdata() -> None:
-    http = Http(delay=1.5, ua=BROWSER_UA)
-    out = RAW / "tennis_data"
-    out.mkdir(parents=True, exist_ok=True)
-    for y in range(FIRST_YEAR, dt.date.today().year + 1):
-        for tour, folder in (("atp", f"{y}"), ("wta", f"{y}w")):
-            got = None
-            for ext in ("xlsx", "xls"):
-                r = http.get(f"http://www.tennis-data.co.uk/{folder}/{y}.{ext}")
-                if r.status_code == 200 and len(r.content) > 1000:
-                    try:
-                        got = pd.read_excel(io.BytesIO(r.content))
-                        break
-                    except Exception as e:
-                        print(tour, y, ext, "unreadable:", repr(e)[:120], flush=True)
-            if got is None:
-                print(tour, y, "not found", flush=True)
-                continue
-            got.to_csv(out / f"{tour}_{y}.csv.gz", index=False, compression="gzip")
-            print(tour, y, len(got), "matches; latest", got.get("Date", pd.Series(dtype=str)).max(), flush=True)
-
-
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("what", nargs="+", choices=["github", "espn", "tennisdata"])
+    ap.add_argument("what", nargs="+", choices=["github", "espn"])
     a = ap.parse_args()
     for w in a.what:
         try:
-            {"github": github, "espn": espn, "tennisdata": tennisdata}[w]()
+            {"github": github, "espn": espn}[w]()
         except Exception as e:
             print(w, "failed:", repr(e)[:300], flush=True)
 

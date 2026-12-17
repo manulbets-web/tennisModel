@@ -11,8 +11,8 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "space-separated: kalshi kalshi_events kalshi_candles novig players"
-        default: "kalshi novig players"
+        description: "space-separated: kalshi kalshi_events kalshi_candles novig players results"
+        default: "kalshi novig players results"
       kalshi_cmd:
         description: "all (markets, events, then trades) | markets | events | trades"
         default: "all"
@@ -47,7 +47,7 @@ jobs:
             J="$(sed -n 1p jobs/collect.trigger)"; C="$(sed -n 2p jobs/collect.trigger)"
             H="$(sed -n 3p jobs/collect.trigger)"; M="$(sed -n 4p jobs/collect.trigger | grep -oE '^[0-9]+$' || true)"
           fi
-          echo "jobs=${J:-kalshi novig players}" >> "$GITHUB_OUTPUT"
+          echo "jobs=${J:-kalshi novig players results}" >> "$GITHUB_OUTPUT"
           echo "kalshi_cmd=${C:-all}" >> "$GITHUB_OUTPUT"
           echo "chain=${H:-true}" >> "$GITHUB_OUTPUT"
           echo "max_minutes=${M:-330}" >> "$GITHUB_OUTPUT"
@@ -175,4 +175,22 @@ jobs:
         run: python scrapers/players.py github espn
       - name: commit
         if: always()
-        run: .github/commit.sh "data/raw/players data/raw/espn data/raw/tennis_data" players
+        run: .github/commit.sh "data/raw/players data/raw/espn" players
+
+  results:
+    needs: plan
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' results ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency: {group: collect-results, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: Valuebetennis results and odds, Match Charting Project, Wikidata players
+        continue-on-error: true
+        run: python scrapers/results.py valuebetennis charting wikidata
+      - name: commit
+        if: always()
+        run: .github/commit.sh "data/raw/valuebetennis data/raw/charting data/raw/wikidata" results

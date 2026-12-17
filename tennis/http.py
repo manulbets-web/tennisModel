@@ -16,6 +16,26 @@ class Blocked(RuntimeError):
     pass
 
 
+_robots: dict = {}
+
+
+def robots_allowed(url: str, ua: str = UA) -> bool:
+    """True unless the site's robots.txt disallows this path for us."""
+    import urllib.parse
+    import urllib.robotparser
+    p = urllib.parse.urlsplit(url)
+    base = f"{p.scheme}://{p.netloc}"
+    if base not in _robots:
+        rp = urllib.robotparser.RobotFileParser()
+        try:
+            r = requests.get(base + "/robots.txt", headers={"User-Agent": ua}, timeout=30)
+            rp.parse(r.text.splitlines() if r.status_code == 200 else [])
+        except requests.RequestException:
+            rp.parse([])
+        _robots[base] = rp
+    return _robots[base].can_fetch(ua, url)
+
+
 class Http:
     def __init__(self, delay: float = 1.0, ua: str = UA, max_429: int = 6, timeout: float = 40):
         self.s = requests.Session()
