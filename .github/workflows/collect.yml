@@ -125,7 +125,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: players and results
         continue-on-error: true
-        run: python scrapers/players.py sackmann tennisdata
+        run: python scrapers/players.py github espn tennisdata
       - name: commit
         if: always()
-        run: .github/commit.sh "data/raw/sackmann data/raw/tennis_data" players
+        run: .github/commit.sh "data/raw/players data/raw/espn data/raw/tennis_data" players

@@ -1,5 +1,5 @@
 kalshi novig players
-all
-false
-6
-Thu Dec 17 03:08:20 UTC 2026
+trades
+true
+330
+Thu Dec 17 03:23:47 UTC 2026

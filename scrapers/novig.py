@@ -10,7 +10,7 @@
             Whether past (settled) events are still listed is recorded in the log.
 
 Usage (GitHub Actions):
-    python scrapers/novig.py trades --start 2026-01-01
+    python scrapers/novig.py trades --start 2026-08-01
     python scrapers/novig.py catalog
 """
 from __future__ import annotations
@@ -25,9 +25,11 @@ import pathlib
 import re
 import sys
 import time
+import urllib.error
+import urllib.request
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from tennis.http import Http  # noqa: E402
+from tennis.http import UA, Http  # noqa: E402
 
 TRADES_URL = "https://data.novig.com/reporting/trade-data/{day}/trades.csv"
 API = "https://api.novig.com/v3/public"
@@ -43,12 +45,21 @@ def is_tennis(row: dict) -> bool:
 
 
 def fetch_day(http: Http, day: str) -> tuple[int, int, dict] | None:
-    r = http.s.get(TRADES_URL.format(day=day), timeout=600, stream=True)
-    if r.status_code != 200:
-        r.close()
-        return None
-    r.raw.decode_content = True
-    reader = csv.DictReader(io.TextIOWrapper(r.raw, encoding="utf-8", newline=""))
+    """Stream one day's file (urllib, as the CBB project does: requests' raw stream
+    closed early here). Returns (rows scanned, tennis rows kept, rows per league)."""
+    req = urllib.request.Request(TRADES_URL.format(day=day), headers={"User-Agent": UA})
+    try:
+        resp = urllib.request.urlopen(req, timeout=600)
+    except urllib.error.HTTPError as e:
+        if e.code in (403, 404):
+            return None
+        raise
+    with resp:
+        reader = csv.DictReader(io.TextIOWrapper(resp, encoding="utf-8", newline=""))
+        return _scan(reader, day)
+
+
+def _scan(reader, day):
     cols = reader.fieldnames or []
     cols_path = RAW / "trade_columns.json"
     if not cols_path.exists():
@@ -171,7 +182,7 @@ def catalog(http: Http, start: str) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["trades", "catalog", "all"])
-    ap.add_argument("--start", default="2026-01-01")
+    ap.add_argument("--start", default="2026-08-01")
     ap.add_argument("--max-minutes", type=float, default=300)
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()

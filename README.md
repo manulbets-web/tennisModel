@@ -16,8 +16,10 @@ commits to `data/raw/`. No API keys.
 | Kalshi public API | every trade on every settled match market (price, size, taker side, time) | `data/raw/kalshi/trades/*.parquet` |
 | Novig daily trade files (`data.novig.com`) | every Novig tennis trade, all columns | `data/raw/novig/trades/<day>.csv.gz` |
 | Novig public catalog | tennis events, markets, outcomes, start times | `data/raw/novig/catalog/` |
-| Jeff Sackmann's `tennis_atp` / `tennis_wta` | player bios, rankings, match results with serve/return stats (tour, Challenger, ITF) | `data/raw/sackmann/` |
-| tennis-data.co.uk | ATP/WTA tour results 2018– with closing odds from several books, Pinnacle included | `data/raw/tennis_data/` |
+| Jeff Sackmann's data (via a public mirror; his repos stopped at the end of 2024) | player bios, rankings, matches with serve/return stats through 2024 (tour, Challenger, ITF) | `data/raw/players/` |
+| TennisMyLife ATP database | ATP matches after 2024 in the same format | `data/raw/players/TML-Database/` |
+| ESPN public scoreboard | ATP/WTA tour matches 2025– with winners and set scores; current rankings | `data/raw/espn/` |
+| tennis-data.co.uk | ATP/WTA tour results with closing odds (Pinnacle among them), if the site lets the runner in | `data/raw/tennis_data/` |
 
 Run: Actions → `collect` → Run workflow, or edit `jobs/collect.trigger` and
 push. Backfills that run out of time start another run of themselves until

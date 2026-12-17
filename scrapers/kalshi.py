@@ -9,10 +9,11 @@ only served by the /historical/... endpoints, so both tiers are read.
             excluded) -> data/raw/kalshi/series.json
   markets   every market of those series, live and historical tiers
             -> data/raw/kalshi/markets.csv.gz
-  trades    every trade on each settled market of a match-level event (events
-            with at most 4 markets; futures with many markets are skipped),
-            newest markets first, resumable -> data/raw/kalshi/trades/part-*.parquet
-            and data/raw/kalshi/trades_done.csv (one row per market fetched)
+  trades    every trade on each settled market in PRIORITY order (tour and Challenger
+            winners first), fetched in parallel and reduced to one-minute bars (count,
+            contracts, VWAP, OHLC, contracts bought by yes- and no-takers, largest
+            trade) -> data/raw/kalshi/bars_1m/part-*.parquet, plus
+            data/raw/kalshi/trades_done.csv (one row per market). Resumable.
 
 Usage (GitHub Actions):
     python scrapers/kalshi.py markets
@@ -21,15 +22,18 @@ Usage (GitHub Actions):
 from __future__ import annotations
 
 import argparse
+import concurrent.futures as cf
 import csv
 import datetime as dt
 import json
 import pathlib
 import re
 import sys
+import threading
 import time
 
 import pandas as pd
+import requests
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
 from tennis.http import Http  # noqa: E402
@@ -126,73 +130,186 @@ def _num(v) -> float:
         return 0.0
 
 
-def trades(http: Http, max_minutes: float) -> None:
+# Fetch order: (series regex, closed on/after, closed before). Markets matching none are skipped.
+PRIORITY = [
+    (r"^KX(?:ATP|WTA)(?:CHALLENGER)?MATCH$", "2026-08-01", None),     # tour + Challenger winners, Novig era
+    (r"^KX(?:ATP|WTA)(?:CHALLENGER)?MATCH$", None, "2026-08-01"),     # the same, earlier
+    (r"^KXITFW?MATCH$", "2026-08-01", None),                      # ITF winners, Novig era
+    (r"^KXITFW?MATCH$", None, "2026-08-01"),
+    (r"^KX(?:ATP|WTA)(?:CHALLENGER)?(?:SETWINNER|GSPREAD|GTOTAL|GAMESPREAD|GAMETOTAL|TOTALSETS|SSPREAD)$", None, None),
+    (r"^KX(?:UNITEDCUP|DAVISCUP|LAVERCUP)MATCH$", None, None),
+    (r"DOUBLES$", None, None),
+]
+
+
+class Rate:
+    """Shared request pacing for the worker threads (requests per second)."""
+    def __init__(self, per_s: float):
+        self.gap, self.next, self.lock = 1.0 / per_s, time.time(), threading.Lock()
+
+    def wait(self):
+        with self.lock:
+            now = time.time()
+            t = max(now, self.next)
+            self.next = t + self.gap
+        if t > now:
+            time.sleep(t - now)
+
+
+def _pages_rate(sess, rate: Rate, path: str, params: dict) -> list[dict]:
+    out, cursor = [], None
+    while True:
+        p = dict(params, limit=1000)
+        if cursor:
+            p["cursor"] = cursor
+        for attempt in range(8):
+            rate.wait()
+            try:
+                r = sess.get(f"{API}{path}", params=p, timeout=60)
+            except Exception:
+                time.sleep(3 * (attempt + 1)); continue
+            if r.status_code == 429 or r.status_code >= 500:
+                time.sleep(min(float(r.headers.get("Retry-After") or 2 * (attempt + 1)), 60)); continue
+            break
+        if r.status_code == 404:
+            return out
+        if r.status_code >= 400:
+            raise RuntimeError(f"{path} -> {r.status_code}: {r.text[:160]}")
+        j = r.json()
+        out += j.get("trades") or []
+        cursor = j.get("cursor")
+        if not cursor or not j.get("trades"):
+            return out
+
+
+def bars(ticker: str, trades: list[dict]) -> pd.DataFrame:
+    """One-minute bars of a market's trades: count, contracts, VWAP, OHLC of the yes
+    price, contracts bought by yes-takers and no-takers, largest trade."""
+    if not trades:
+        return pd.DataFrame()
+    t = pd.DataFrame({"ts": pd.to_datetime([x.get("created_time") for x in trades], utc=True, format="ISO8601"),
+                      "p": [_num(x.get("yes_price_dollars", (x.get("yes_price") or 0) / 100)) for x in trades],
+                      "q": [_num(x.get("count_fp", x.get("count"))) for x in trades],
+                      "yes": [x.get("taker_side") == "yes" for x in trades]}).sort_values("ts")
+    t["minute"] = t.ts.dt.floor("min")
+    t["pq"] = t.p * t.q
+    t["qy"] = t.q.where(t.yes, 0.0)
+    g = t.groupby("minute")
+    b = pd.DataFrame({"n": g.size(), "contracts": g.q.sum(), "pq": g.pq.sum(), "open": g.p.first(),
+                      "high": g.p.max(), "low": g.p.min(), "close": g.p.last(), "taker_yes": g.qy.sum(),
+                      "max_trade": g.q.max()}).reset_index()
+    b["vwap"] = (b.pq / b.contracts.where(b.contracts > 0)).astype("float32")
+    b = b.drop(columns="pq")
+    b.insert(0, "ticker", ticker)
+    for c in ("contracts", "open", "high", "low", "close", "taker_yes", "max_trade"):
+        b[c] = b[c].astype("float32")
+    b["n"] = b.n.astype("int32")
+    return b
+
+
+def plan(m: pd.DataFrame, done: set) -> pd.DataFrame:
+    m = m.copy()
+    m["vol"] = pd.to_numeric(m.get("volume_fp", m.get("volume")), errors="coerce").fillna(0)
+    m["closed"] = pd.to_datetime(m.close_time, utc=True, errors="coerce")
+    m = m[m.status.isin(["settled", "finalized", "determined"]) & (m.vol > 0) & ~m.ticker.isin(done)]
+    m["prio"] = 99
+    for i, (rx, lo, hi) in enumerate(PRIORITY):
+        hit = m.series_ticker.str.contains(rx, regex=True) & (m.prio == 99)
+        if lo:
+            hit &= m.closed >= pd.Timestamp(lo, tz="UTC")
+        if hi:
+            hit &= m.closed < pd.Timestamp(hi, tz="UTC")
+        m.loc[hit, "prio"] = i
+    return m[m.prio < 99].sort_values(["prio", "closed"], ascending=[True, False])
+
+
+def trades(http: Http, max_minutes: float, workers: int = 12, per_s: float = 15) -> None:
+    """Every trade of each planned market, reduced to one-minute bars (see `bars`)."""
     t0 = time.time()
     m = pd.read_csv(RAW / "markets.csv.gz", low_memory=False)
-    vol = m.get("volume_fp", m.get("volume"))
-    m["vol"] = pd.to_numeric(vol, errors="coerce").fillna(0)
-    m["n_in_event"] = m.groupby("event_ticker").ticker.transform("size")
     done_path = RAW / "trades_done.csv"
     done = set(pd.read_csv(done_path).ticker) if done_path.exists() else set()
-    todo = m[m.status.isin(["settled", "finalized", "determined"]) & (m.vol > 0) & (m.n_in_event <= 4)
-             & ~m.ticker.isin(done)].copy()
-    todo["closed"] = pd.to_datetime(todo.get("close_time"), utc=True, errors="coerce")
-    todo = todo.sort_values("closed", ascending=False)
+    todo = plan(m, done)
     cutoff = json.loads((RAW / "cutoff.json").read_text())
     tcut = pd.Timestamp(cutoff.get("trades_created_ts") or "1970-01-01T00:00:00Z")
-    print(len(todo), "settled match markets to fetch;", len(done), "done; trades cutoff", tcut, flush=True)
-    (RAW / "trades").mkdir(parents=True, exist_ok=True)
+    print(len(todo), "markets planned;", todo.groupby("prio").size().to_dict(), "|", len(done), "done;",
+          "trades cutoff", tcut, flush=True)
+    out = RAW / "bars_1m"
+    out.mkdir(parents=True, exist_ok=True)
     run = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S")
-    buf, part, n_m, n_t = [], 0, 0, 0
+    rate = Rate(per_s)
+    local = threading.local()
+
+    def fetch(r):
+        if not hasattr(local, "s"):
+            local.s = requests.Session()
+            local.s.headers.update({"User-Agent": "TennisModel-research/0.1"})
+        got = {}
+        paths = ["/markets/trades"]
+        if pd.isna(r.closed) or r.closed - pd.Timedelta(days=30) < tcut:
+            paths.append("/historical/trades")
+        err = ""
+        for path in paths:
+            try:
+                for x in _pages_rate(local.s, rate, path, {"ticker": r.ticker}):
+                    got[x.get("trade_id") or (x.get("created_time"), x.get("count_fp"))] = x
+            except RuntimeError as e:
+                err = str(e)[:120]
+        return r, bars(r.ticker, list(got.values())), len(got), err
+
     new_done = not done_path.exists()
     fd = open(done_path, "a", newline="")
-    wd = csv.DictWriter(fd, fieldnames=["ticker", "n_trades", "volume", "first_ts", "last_ts", "fetched_at"])
+    wd = csv.DictWriter(fd, fieldnames=["ticker", "series_ticker", "n_trades", "n_bars", "contracts",
+                                        "first_ts", "last_ts", "fetched_at", "error"])
     if new_done:
         wd.writeheader()
+    buf, rows_buf, part, n_m, n_t = [], 0, 0, 0, 0
 
     def flush():
-        nonlocal buf, part
-        if not buf:
-            return
-        df = pd.DataFrame(buf)
-        df.to_parquet(RAW / "trades" / f"part-{run}-{part:03d}.parquet", index=False, compression="zstd")
-        buf, part = [], part + 1
+        nonlocal buf, rows_buf, part
+        if buf:
+            pd.concat(buf, ignore_index=True).to_parquet(out / f"part-{run}-{part:03d}.parquet",
+                                                         index=False, compression="zstd")
+            buf, rows_buf, part = [], 0, part + 1
         fd.flush()
 
-    for r in todo.itertuples():
-        if (time.time() - t0) / 60 > max_minutes:
-            print("time budget reached", flush=True)
-            break
-        got = {}
-        tiers = [("/markets/trades", {"ticker": r.ticker})]
-        if pd.isna(r.closed) or r.closed - pd.Timedelta(days=30) < tcut:
-            tiers.append(("/historical/trades", {"ticker": r.ticker}))
-        for path, params in tiers:
-            try:
-                for t in paged(http, path, "trades", params):
-                    got[t.get("trade_id") or (t.get("created_time"), t.get("count_fp"))] = t
-            except RuntimeError as e:
-                print(r.ticker, str(e)[:160], flush=True)
-        rows = [{"ticker": r.ticker, "ts": t.get("created_time"),
-                 "yes_price": _num(t.get("yes_price_dollars", (t.get("yes_price") or 0) / 100)),
-                 "count": _num(t.get("count_fp", t.get("count"))),
-                 "taker_side": t.get("taker_side"), "is_block": bool(t.get("is_block_trade", False))}
-                for t in got.values()]
-        buf += rows
-        ts = sorted(x["ts"] for x in rows if x["ts"])
-        wd.writerow({"ticker": r.ticker, "n_trades": len(rows), "volume": sum(x["count"] for x in rows),
-                     "first_ts": ts[0] if ts else "", "last_ts": ts[-1] if ts else "",
-                     "fetched_at": run})
-        n_m += 1
-        n_t += len(rows)
-        if len(buf) >= 250_000:
-            flush()
-        if n_m % 500 == 0:
-            print(f"{n_m} markets, {n_t} trades, {(time.time() - t0) / 60:.0f} min", flush=True)
+    it = iter(todo.itertuples())
+    stop = False
+    with cf.ThreadPoolExecutor(workers) as ex:
+        pending = set()
+        while True:
+            while not stop and len(pending) < workers * 3:
+                r = next(it, None)
+                if r is None:
+                    stop = True
+                    break
+                pending.add(ex.submit(fetch, r))
+            if not pending:
+                break
+            fin, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+            for f in fin:
+                r, b, n, err = f.result()
+                if len(b):
+                    buf.append(b)
+                    rows_buf += len(b)
+                wd.writerow({"ticker": r.ticker, "series_ticker": r.series_ticker, "n_trades": n,
+                             "n_bars": len(b), "contracts": float(b.contracts.sum()) if len(b) else 0,
+                             "first_ts": b.minute.min().isoformat() if len(b) else "",
+                             "last_ts": b.minute.max().isoformat() if len(b) else "",
+                             "fetched_at": run, "error": err})
+                n_m += 1
+                n_t += n
+                if n_m % 1000 == 0:
+                    print(f"{n_m} markets, {n_t} trades, {(time.time() - t0) / 60:.0f} min", flush=True)
+            if rows_buf >= 400_000:
+                flush()
+            if not stop and (time.time() - t0) / 60 > max_minutes:
+                print("time budget reached: finishing the markets in flight", flush=True)
+                stop = True
     flush()
     fd.close()
     left = len(todo) - n_m
-    print(f"{n_m} markets fetched this run ({n_t} trades); {left} left", flush=True)
+    print(f"{n_m} markets this run ({n_t} trades); {left} left", flush=True)
     (RAW / "trades_left.txt").write_text(str(left))
 
 
