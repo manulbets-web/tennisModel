@@ -1,0 +1,40 @@
+{
+ "ATP": {
+  "events": 134,
+  "markets": 1730,
+  "event_status": {
+   "OPEN_PREGAME": 26,
+   "FINAL": 3,
+   "CANCELED": 105
+  },
+  "earliest_event": "2026-08-05T23:00:00+00:00",
+  "market_types": [
+   "FIRST_SET_MONEYLINE",
+   "MONEY",
+   "PLAYER_GAMES_WON",
+   "SET_SPREAD",
+   "SPREAD",
+   "TOTAL",
+   "TOTAL_SETS",
+   "WINNER"
+  ]
+ },
+ "WTA": {
+  "events": 69,
+  "markets": 960,
+  "event_status": {
+   "OPEN_PREGAME": 7,
+   "CANCELED": 62
+  },
+  "earliest_event": "2026-08-23T17:20:00+00:00",
+  "market_types": [
+   "FIRST_SET_MONEYLINE",
+   "MONEY",
+   "PLAYER_GAMES_WON",
+   "SET_SPREAD",
+   "SPREAD",
+   "TOTAL",
+   "TOTAL_SETS"
+  ]
+ }
+}
