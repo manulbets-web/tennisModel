@@ -1,8 +1,8 @@
 {
- "snapshot_at": "2026-12-17T08:30:03Z",
- "events_new": 204,
- "events_total": 204,
- "markets_new": 2716,
- "markets_total": 2716,
+ "snapshot_at": "2026-12-17T14:47:40Z",
+ "events_new": 5,
+ "events_total": 209,
+ "markets_new": 234,
+ "markets_total": 2950,
  "coverage_since": "2026-12-17"
 }
