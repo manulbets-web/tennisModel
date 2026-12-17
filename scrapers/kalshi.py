@@ -142,6 +142,12 @@ def events(http: Http) -> pd.DataFrame:
                          "last_updated_ts": e.get("last_updated_ts")})
     d = pd.DataFrame(rows).drop_duplicates("event_ticker")
     d.to_csv(RAW / "events.csv.gz", index=False, compression="gzip")
+    detail = {}
+    for s_ in series:     # each series' own record holds its rules (retirement, no-start, ...)
+        r = http.get(f"{API}/series/{s_['ticker']}")
+        if r.status_code == 200:
+            detail[s_["ticker"]] = r.json().get("series")
+    (RAW / "series_detail.json").write_text(json.dumps(detail, indent=1))
     print(len(d), "events;", d.competition.notna().mean().round(3), "with a competition;",
           d.competition.nunique(), "competitions", flush=True)
     return d
@@ -247,12 +253,16 @@ def plan(m: pd.DataFrame, done: set) -> pd.DataFrame:
     return m[m.prio < 99].sort_values(["prio", "closed"], ascending=[True, False])
 
 
-def trades(http: Http, max_minutes: float, workers: int = 12, per_s: float = 15) -> None:
+def trades(http: Http, max_minutes: float, workers: int = 12, per_s: float = 12) -> None:
     """Every trade of each planned market, reduced to one-minute bars (see `bars`)."""
     t0 = time.time()
     m = pd.read_csv(RAW / "markets.csv.gz", low_memory=False)
     done_path = RAW / "trades_done.csv"
-    done = set(pd.read_csv(done_path).ticker) if done_path.exists() else set()
+    if done_path.exists():
+        dd = pd.read_csv(done_path, dtype={"error": str})
+        done = set(dd.ticker[dd.error.isna() | (dd.error == "")])
+    else:
+        done = set()
     todo = plan(m, done)
     cutoff = json.loads((RAW / "cutoff.json").read_text())
     tcut = pd.Timestamp(cutoff.get("trades_created_ts") or "1970-01-01T00:00:00Z")
@@ -337,9 +347,147 @@ def trades(http: Http, max_minutes: float, workers: int = 12, per_s: float = 15)
     (RAW / "trades_left.txt").write_text(str(left))
 
 
+def _cv(c: dict, side: str, f: str) -> float:
+    v = (c.get(side) or {}).get(f + "_dollars")
+    return float(v) if v not in (None, "") else float("nan")
+
+
+def _candles(sess, rate: Rate, r, start: int, end: int, period: int, hist: bool) -> list[dict]:
+    path = (f"/historical/markets/{r.ticker}/candlesticks" if hist
+            else f"/series/{r.series_ticker}/markets/{r.ticker}/candlesticks")
+    for attempt in range(8):
+        rate.wait()
+        try:
+            resp = sess.get(f"{API}{path}", params={"start_ts": start, "end_ts": end, "period_interval": period},
+                            timeout=60)
+        except Exception:
+            time.sleep(3 * (attempt + 1)); continue
+        if resp.status_code == 429 or resp.status_code >= 500:
+            time.sleep(2 * (attempt + 1)); continue
+        break
+    if resp.status_code != 200:
+        raise RuntimeError(f"{path} -> {resp.status_code}: {resp.text[:120]}")
+    out = []
+    for c in resp.json().get("candlesticks") or []:
+        out.append({"ticker": r.ticker, "ts": int(c.get("end_period_ts") or 0),
+                    "bid_o": _cv(c, "yes_bid", "open"), "bid_h": _cv(c, "yes_bid", "high"),
+                    "bid_l": _cv(c, "yes_bid", "low"), "bid_c": _cv(c, "yes_bid", "close"),
+                    "ask_o": _cv(c, "yes_ask", "open"), "ask_h": _cv(c, "yes_ask", "high"),
+                    "ask_l": _cv(c, "yes_ask", "low"), "ask_c": _cv(c, "yes_ask", "close"),
+                    "p_close": _cv(c, "price", "close"), "p_mean": _cv(c, "price", "mean"),
+                    "volume": _num(c.get("volume_fp")), "oi": _num(c.get("open_interest_fp"))})
+    return out
+
+
+def candles(http: Http, max_minutes: float, prio_max: int = 1, workers: int = 10, per_s: float = 10) -> None:
+    """Quote history from Kalshi's candlesticks for the markets in PRIORITY groups
+    0..prio_max (tour and Challenger match winners by default):
+      candles_1h       hourly yes bid / yes ask OHLC, last and mean price, volume, open
+                       interest over the market's whole life
+      candles_1m_last  one-minute candles for the 6 hours before the market closed (the
+                       run-up to the start and the match itself), kept only for minutes
+                       where the quote changed or something traded
+    -> data/raw/kalshi/candles_1h/, candles_1m_last/, candles_done.csv. Resumable."""
+    t0 = time.time()
+    m = pd.read_csv(RAW / "markets.csv.gz", low_memory=False)
+    done_path = RAW / "candles_done.csv"
+    if done_path.exists():
+        dd = pd.read_csv(done_path, dtype={"error": str})
+        done = set(dd.ticker[dd.error.isna() | (dd.error == "")])
+    else:
+        done = set()
+    todo = plan(m, done)
+    todo = todo[todo.prio <= prio_max]
+    todo["opened"] = pd.to_datetime(todo.open_time, utc=True, errors="coerce")
+    cutoff = json.loads((RAW / "cutoff.json").read_text())
+    mcut = pd.Timestamp(cutoff.get("market_settled_ts") or "1970-01-01T00:00:00Z")
+    print(len(todo), "markets planned for candles;", len(done), "done", flush=True)
+    for d in ("candles_1h", "candles_1m_last"):
+        (RAW / d).mkdir(parents=True, exist_ok=True)
+    run = dt.datetime.now(dt.timezone.utc).strftime("%Y%m%dT%H%M%S")
+    rate = Rate(per_s)
+    local = threading.local()
+
+    def fetch(r):
+        if not hasattr(local, "s"):
+            local.s = requests.Session()
+            local.s.headers.update({"User-Agent": "TennisModel-research/0.1"})
+        end = int(r.closed.timestamp()) + 60
+        start = int((r.opened if pd.notna(r.opened) else r.closed - pd.Timedelta(days=7)).timestamp())
+        start = max(start, end - 4990 * 3600)
+        hist = r.closed < mcut
+        h, mm, err = [], [], ""
+        try:
+            h = _candles(local.s, rate, r, start, end, 60, hist)
+            mm = _candles(local.s, rate, r, end - 6 * 3600, end, 1, hist)
+        except RuntimeError as e:
+            err = str(e)[:120]
+        if mm:
+            x = pd.DataFrame(mm)
+            q = x[["bid_c", "ask_c"]].fillna(-1)
+            keep = (q.diff().abs().sum(axis=1) > 0) | (x.volume > 0)
+            keep.iloc[0] = True
+            mm = x[keep]
+        else:
+            mm = pd.DataFrame()
+        return r, pd.DataFrame(h), mm, err
+
+    new_done = not done_path.exists()
+    fd = open(done_path, "a", newline="")
+    wd = csv.DictWriter(fd, fieldnames=["ticker", "n_1h", "n_1m", "fetched_at", "error"])
+    if new_done:
+        wd.writeheader()
+    b1h, b1m, part, n_m = [], [], 0, 0
+
+    def flush():
+        nonlocal b1h, b1m, part
+        for buf, d in ((b1h, "candles_1h"), (b1m, "candles_1m_last")):
+            if buf:
+                pd.concat(buf, ignore_index=True).to_parquet(RAW / d / f"part-{run}-{part:03d}.parquet",
+                                                             index=False, compression="zstd")
+        b1h, b1m, part = [], [], part + 1
+        fd.flush()
+
+    it = iter(todo.itertuples())
+    stop = False
+    with cf.ThreadPoolExecutor(workers) as ex:
+        pending = set()
+        while True:
+            while not stop and len(pending) < workers * 3:
+                r = next(it, None)
+                if r is None:
+                    stop = True
+                    break
+                pending.add(ex.submit(fetch, r))
+            if not pending:
+                break
+            fin, pending = cf.wait(pending, return_when=cf.FIRST_COMPLETED)
+            for f in fin:
+                r, h, mm, err = f.result()
+                if len(h):
+                    b1h.append(h)
+                if len(mm):
+                    b1m.append(mm)
+                wd.writerow({"ticker": r.ticker, "n_1h": len(h), "n_1m": len(mm), "fetched_at": run, "error": err})
+                n_m += 1
+                if n_m == 1:
+                    print("first:", r.ticker, len(h), "hourly,", len(mm), "minute rows", err, flush=True)
+                if n_m % 2000 == 0:
+                    print(f"{n_m} markets, {(time.time() - t0) / 60:.0f} min", flush=True)
+                    flush()
+            if not stop and (time.time() - t0) / 60 > max_minutes:
+                print("time budget reached: finishing the markets in flight", flush=True)
+                stop = True
+    flush()
+    fd.close()
+    left = len(todo) - n_m
+    print(f"{n_m} markets this run; {left} left", flush=True)
+    (RAW / "candles_left.txt").write_text(str(left))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["markets", "events", "trades", "all"])
+    ap.add_argument("cmd", choices=["markets", "events", "trades", "candles", "all"])
     ap.add_argument("--max-minutes", type=float, default=330)
     a = ap.parse_args()
     http = Http(delay=0.07)
@@ -349,6 +497,8 @@ def main() -> None:
         events(http)
     if a.cmd in ("trades", "all"):
         trades(http, a.max_minutes)
+    if a.cmd == "candles":
+        candles(http, a.max_minutes)
 
 
 if __name__ == "__main__":

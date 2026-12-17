@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "space-separated: kalshi kalshi_events novig players"
+        description: "space-separated: kalshi kalshi_events kalshi_candles novig players"
         default: "kalshi novig players"
       kalshi_cmd:
         description: "all (markets, events, then trades) | markets | events | trades"
@@ -97,7 +97,36 @@ jobs:
         run: python scrapers/kalshi.py events
       - name: commit
         if: always()
-        run: .github/commit.sh data/raw/kalshi/events.csv.gz kalshi-events
+        run: .github/commit.sh "data/raw/kalshi/events.csv.gz data/raw/kalshi/series_detail.json" kalshi-events
+
+  kalshi_candles:
+    needs: plan
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' kalshi_candles ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency: {group: collect-kalshi-candles, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: kalshi candles
+        continue-on-error: true
+        run: python scrapers/kalshi.py candles --max-minutes ${{ needs.plan.outputs.max_minutes }}
+      - name: commit
+        if: always()
+        run: .github/commit.sh "data/raw/kalshi/candles_1h data/raw/kalshi/candles_1m_last data/raw/kalshi/candles_done.csv data/raw/kalshi/candles_left.txt" kalshi-candles
+      - name: chain
+        if: always() && needs.plan.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAXMIN: ${{ needs.plan.outputs.max_minutes }}
+        run: |
+          L=$(cat data/raw/kalshi/candles_left.txt 2>/dev/null || echo 0)
+          echo "$L markets left"
+          if [ "$L" -gt 0 ]; then
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/collect.yml/dispatches" -f ref=main -f "inputs[jobs]=kalshi_candles" -f "inputs[chain]=true" -f "inputs[max_minutes]=$MAXMIN"
+          fi
 
   novig:
     needs: plan
