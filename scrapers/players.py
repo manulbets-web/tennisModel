@@ -4,8 +4,6 @@
                  JeffSackmann/tennis_atp, tennis_wta (the originals; they stopped updating
                    at the end of 2024 and refused anonymous clones in Dec 2026)
                  Aneeshers/tennis-sackmann-archive (a mirror of Sackmann's repos)
-                 Tennismylife/TML-Database (an ATP database built on Sackmann's format,
-                   updated past 2024)
                -> data/raw/players/<repo>/*.csv.gz and data/raw/players/meta.json saying
                which repo answered, its last commit and each file's latest date.
   espn         ESPN's public tennis scoreboard, one request per tour and day:
@@ -37,8 +35,9 @@ from tennis.http import Http  # noqa: E402
 
 RAW = pathlib.Path("data/raw")
 FIRST_YEAR = 2018
-REPOS = ["JeffSackmann/tennis_atp", "JeffSackmann/tennis_wta", "Aneeshers/tennis-sackmann-archive",
-         "Tennismylife/TML-Database"]
+# Tennismylife/TML-Database is not used: since Oct 2026 its licence prohibits use in
+# prediction models.
+REPOS = ["JeffSackmann/tennis_atp", "JeffSackmann/tennis_wta", "Aneeshers/tennis-sackmann-archive"]
 KEEP = re.compile(r"(players|rankings_current|rankings_20s|matches|ongoing|^\d{4}\.csv$)", re.I)
 BROWSER_UA = ("Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) "
               "Chrome/131.0 Safari/537.36")

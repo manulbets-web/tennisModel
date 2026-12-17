@@ -322,50 +322,5 @@
     "latest": "20260608"
    }
   }
- },
- "Tennismylife/TML-Database": {
-  "last_commit": "2026-10-27T00:54:00+01:00 Explicitly prohibit unauthorized commercial data and prediction-model use",
-  "files": {
-   "2018.csv": {
-    "rows": 2926,
-    "latest": "20181123"
-   },
-   "2019.csv": {
-    "rows": 2806,
-    "latest": "20191124"
-   },
-   "2020.csv": {
-    "rows": 1466,
-    "latest": "20201116"
-   },
-   "2021.csv": {
-    "rows": 2735,
-    "latest": "20211205"
-   },
-   "2022.csv": {
-    "rows": 2918,
-    "latest": "20221127"
-   },
-   "2023.csv": {
-    "rows": 2995,
-    "latest": "20231127"
-   },
-   "2024.csv": {
-    "rows": 3076,
-    "latest": "20241218"
-   },
-   "2025.csv": {
-    "rows": 2944,
-    "latest": "20251222"
-   },
-   "2026.csv": {
-    "rows": 137,
-    "latest": "20260117"
-   },
-   "ongoing_tourneys.csv": {
-    "rows": 80,
-    "latest": "20260121"
-   }
-  }
  }
 }

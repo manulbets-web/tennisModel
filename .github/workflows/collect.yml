@@ -129,7 +129,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: players and results
         continue-on-error: true
-        run: python scrapers/players.py github espn tennisdata
+        run: python scrapers/players.py github espn
       - name: commit
         if: always()
         run: .github/commit.sh "data/raw/players data/raw/espn data/raw/tennis_data" players
