@@ -54,7 +54,7 @@ jobs:
 
   kalshi:
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'kalshi')
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' kalshi ')
     runs-on: ubuntu-latest
     timeout-minutes: 355
     concurrency: {group: collect-kalshi, cancel-in-progress: false}
@@ -83,7 +83,7 @@ jobs:
 
   kalshi_events:
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'kalshi_events')
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' kalshi_events ')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     concurrency: {group: collect-kalshi-events, cancel-in-progress: false}
@@ -101,7 +101,7 @@ jobs:
 
   novig:
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'novig')
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' novig ')
     runs-on: ubuntu-latest
     timeout-minutes: 355
     concurrency: {group: collect-novig, cancel-in-progress: false}
@@ -133,7 +133,7 @@ jobs:
 
   players:
     needs: plan
-    if: contains(needs.plan.outputs.jobs, 'players')
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' players ')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     steps:
