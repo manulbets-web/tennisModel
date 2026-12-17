@@ -348,8 +348,15 @@ def trades(http: Http, max_minutes: float, workers: int = 12, per_s: float = 12)
 
 
 def _cv(c: dict, side: str, f: str) -> float:
-    v = (c.get(side) or {}).get(f + "_dollars")
+    # live markets: "close_dollars"; the historical tier (settled before the cutoff): "close"
+    d = c.get(side) or {}
+    v = d.get(f + "_dollars", d.get(f))
     return float(v) if v not in (None, "") else float("nan")
+
+
+# Candles of historical-tier markets fetched before this time were read with the live field
+# names and came back empty; they are fetched again.
+HIST_FIELDS_FIXED = "20261217T163000"
 
 
 def _candles(sess, rate: Rate, r, start: int, end: int, period: int, hist: bool) -> list[dict]:
@@ -375,7 +382,8 @@ def _candles(sess, rate: Rate, r, start: int, end: int, period: int, hist: bool)
                     "ask_o": _cv(c, "yes_ask", "open"), "ask_h": _cv(c, "yes_ask", "high"),
                     "ask_l": _cv(c, "yes_ask", "low"), "ask_c": _cv(c, "yes_ask", "close"),
                     "p_close": _cv(c, "price", "close"), "p_mean": _cv(c, "price", "mean"),
-                    "volume": _num(c.get("volume_fp")), "oi": _num(c.get("open_interest_fp"))})
+                    "volume": _num(c.get("volume_fp", c.get("volume"))),
+                    "oi": _num(c.get("open_interest_fp", c.get("open_interest")))})
     return out
 
 
@@ -391,16 +399,19 @@ def candles(http: Http, max_minutes: float, prio_max: int = 1, workers: int = 10
     t0 = time.time()
     m = pd.read_csv(RAW / "markets.csv.gz", low_memory=False)
     done_path = RAW / "candles_done.csv"
+    cutoff = json.loads((RAW / "cutoff.json").read_text())
+    mcut = pd.Timestamp(cutoff.get("market_settled_ts") or "1970-01-01T00:00:00Z")
     if done_path.exists():
-        dd = pd.read_csv(done_path, dtype={"error": str})
-        done = set(dd.ticker[dd.error.isna() | (dd.error == "")])
+        dd = pd.read_csv(done_path, dtype={"error": str, "fetched_at": str})
+        ok = dd.error.isna() | (dd.error == "")
+        hist_tickers = set(m.ticker[pd.to_datetime(m.close_time, utc=True, errors="coerce") < mcut])
+        stale = dd.ticker.isin(hist_tickers) & (dd.fetched_at < HIST_FIELDS_FIXED)
+        done = set(dd.ticker[ok & ~stale]) - set(dd.ticker[stale & ~dd.ticker.isin(dd.ticker[ok & ~stale])])
     else:
         done = set()
     todo = plan(m, done)
     todo = todo[todo.prio <= prio_max]
     todo["opened"] = pd.to_datetime(todo.open_time, utc=True, errors="coerce")
-    cutoff = json.loads((RAW / "cutoff.json").read_text())
-    mcut = pd.Timestamp(cutoff.get("market_settled_ts") or "1970-01-01T00:00:00Z")
     print(len(todo), "markets planned for candles;", len(done), "done", flush=True)
     for d in ("candles_1h", "candles_1m_last"):
         (RAW / d).mkdir(parents=True, exist_ok=True)

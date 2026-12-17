@@ -32,7 +32,7 @@ import pandas as pd
 import requests
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1]))
-from scrapers.kalshi import RAW, Rate, _candles  # noqa: E402
+from scrapers.kalshi import HIST_FIELDS_FIXED, RAW, Rate, _candles  # noqa: E402
 
 DERIV_RX = r"^KX(?:ATP|WTA)(?:CHALLENGER)?(?:SETWINNER|EXACTMATCH|GTOTAL|GAMETOTAL|GSPREAD|GAMESPREAD|TOTALSETS|SSPREAD)$"
 WIN_RX = r"^KX(?:ATP|WTA)(?:CHALLENGER)?MATCH$"
@@ -74,6 +74,8 @@ def main() -> None:
     ap.add_argument("--max-minutes", type=float, default=120)
     ap.add_argument("--per-s", type=float, default=10)
     ap.add_argument("--workers", type=int, default=10)
+    ap.add_argument("--since", default="2026-06-18",
+                    help="only matches that ended on or after this day (older candles answered very slowly on 17 Dec 2026)")
     a = ap.parse_args()
     t0 = time.time()
     todo = plan()
@@ -81,14 +83,19 @@ def main() -> None:
     out = RAW / "prematch"
     out.mkdir(parents=True, exist_ok=True)
     done_path = RAW / f"prematch_done_{a.shard}.csv"
-    # done = markets whose rows are in a saved part, plus those fetched with no rows. (A run that
-    # is stopped can have listed a market in the done file before its part was written.)
+    # done = markets with at least one quote or price in a saved part, plus those fetched with no
+    # rows after the historical field names were fixed. (A stopped run can list a market in the
+    # done file before its part is written; and historical-tier markets fetched before the fix
+    # were saved as one empty row.)
     done = set()
     for f in out.glob("*.parquet"):
-        done |= set(pd.read_parquet(f, columns=["ticker"]).ticker.unique())
+        x = pd.read_parquet(f, columns=["ticker", "bid_c", "ask_c", "p_close"])
+        done |= set(x.ticker[x.bid_c.notna() | x.ask_c.notna() | x.p_close.notna()].unique())
     for f in RAW.glob("prematch_done_*.csv"):
-        dd = pd.read_csv(f, dtype={"error": str})
-        done |= set(dd.ticker[(dd.error.isna() | (dd.error == "")) & (dd.n == 0)])
+        dd = pd.read_csv(f, dtype={"error": str, "fetched_at": str})
+        done |= set(dd.ticker[(dd.error.isna() | (dd.error == "")) & (dd.n == 0) & (dd.fetched_at >= HIST_FIELDS_FIXED)])
+    if a.since:
+        todo = todo[todo.end >= pd.Timestamp(a.since, tz="UTC")]
     todo = todo[~todo.ticker.isin(done)].sort_values("end", ascending=False)
     cutoff = json.loads((RAW / "cutoff.json").read_text())
     mcut = pd.Timestamp(cutoff.get("market_settled_ts") or "1970-01-01T00:00:00Z")
@@ -105,8 +112,8 @@ def main() -> None:
         rows, err = [], ""
         try:
             rows = _candles(local.s, rate, r, end - WINDOW_S, end, 1, r.closed < mcut)
-        except RuntimeError as e:
-            err = str(e)[:120]
+        except Exception as e:      # an unanswered request must not stop the run
+            err = repr(e)[:120]
         if rows:
             x = pd.DataFrame(rows)
             q = x[["bid_c", "ask_c"]].fillna(-1)
