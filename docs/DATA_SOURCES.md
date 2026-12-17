@@ -59,11 +59,55 @@
 * `Tennismylife/TML-Database` is not used: its licence now prohibits prediction-model use.
 * ESPN's public tennis scoreboard: ATP/WTA tour events 2025–2026 with matches and scores
   (`data/raw/espn`).
-* Not reachable from GitHub's runners (Dec 2026): tennis-data.co.uk (403), Sofascore
-  (403), atptour.com (403), the WTA API (401), itftennis.com (bot check). Tennis
-  Explorer now redirects to Flashscore. OddsPortal answers, but its tennis results
-  index builds the tournament list in JavaScript, so tournaments would have to be
-  found by guessing their addresses; not done.
-* No open source of serve/return statistics after June 2026 was found, at any level.
-  The model will lean on Sackmann's statistics to June, set scores (ESPN, tour level),
-  results (Kalshi settlements, all levels) and the markets' own prices.
+* **Valuebetennis, "Résultats et cotes de tennis depuis 2021"**
+  (https://www.valuebetennis.com/donnees.htm), CC BY 4.0, which allows commercial use
+  with attribution. One CSV per season of every ATP/WTA singles match the site
+  captured and settled from 2021, ITF and Challenger included (about 487k matches
+  through 17 Dec 2026). Each row has the tournament, its category, the surface, the
+  round, both players (with site IDs), the set score, the winner and the duration, plus
+  Pinnacle's opening and last pre-match odds. No quote timestamps.
+  Coverage from 2 June to 15 Dec 2026, by category:
+
+  | Category | Matches | Has score | Has Pinnacle close |
+  |---|---:|---:|---:|
+  | ITF | 34,155 | 63% | 37% |
+  | Challenger | 16,667 | 86% | 70% |
+  | Main tour | 1,955 | 95% | 95% |
+  | Masters | 908 | 99% | 99% |
+  | Grand Slam | 970 | 95% | 100% |
+
+  Joining on surname pair and date (within 2 days) already links 82% of 2026 Kalshi
+  match-winner events: Challenger 90%, tour 84%, ITF 79–80%. A proper name match
+  should do better. `data/raw/valuebetennis/`
+* **Tennis Abstract Match Charting Project** (`JeffSackmann/tennis_MatchChartingProject`,
+  CC BY-NC-SA 4.0, non-commercial): crowd-charted, shot-by-shot matches with serve,
+  return, rally and key-point tables. 12,439 matches, through 29 Nov 2026 (439 since
+  June 2026), mostly tour level. `data/raw/charting/`
+* **Wikidata** (CC0): 12,382 people with an ATP, WTA or ITF player ID, with birth date
+  (12,134), sporting country (5,329), height (3,286) and playing hand (2,345).
+  `data/raw/wikidata/`
+* Checked and not usable (Dec 2026):
+  * Refuse GitHub's runners: tennis-data.co.uk (403; it also keeps copyright in its
+    files), Sofascore (403), atptour.com (403), the WTA API (401), itftennis.com (bot
+    check), Tennis Temple (403), TennisLive (403), tennisabstract.com (403).
+  * Tennis Explorer now redirects to Flashscore.
+  * OddsPortal answers, but its tennis results index builds the tournament list in
+    JavaScript.
+  * ESPN has no match statistics or plays for tennis.
+  * CoreTennis (coretennis.net) answers and its robots.txt allows it. It has results at
+    every level (4.5M matches) on player and tournament pages, but no serve statistics,
+    and Valuebetennis already covers the same results.
+  * `Aneeshers/tennis-sackmann-archive` on Hugging Face holds the same files as the
+    GitHub mirror and still ends in June 2026.
+  * Live Tennis API's point-by-point dataset (ATP to ITF, 2023 on) is only for
+    non-commercial academic research.
+* Serve and return statistics after June 2026 are still the gap. For matches that were
+  charted, the Match Charting Project has them. Otherwise only paid feeds have them, at
+  every level:
+  * Apify actors in Sackmann's format, from about $1 per 1,000 matches
+  * Sportradar (Novig events carry its match IDs; it offers a trial key)
+  * Matchstat on RapidAPI
+
+  Any of these would need an account and a key, stored as a repo secret.
+  Without them, the model can estimate each player's hold and break rates from
+  Valuebetennis's set scores at every level.

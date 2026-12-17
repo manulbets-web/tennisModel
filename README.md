@@ -20,6 +20,9 @@ commits to `data/raw/`. No API keys. Details and caveats: `docs/DATA_SOURCES.md`
 | Novig | catalog snapshots: names, start times, lines, outcome ids and Sportradar ids of the markets open at each run | `data/raw/novig/catalog/*_seen.csv.gz`, `coverage.json` |
 | Jeff Sackmann's data (public mirror) | player bios, rankings, matches with serve/return stats to June 2026 (tour, Challenger, ITF); CC BY-NC-SA 4.0 | `data/raw/players/` |
 | ESPN public scoreboard | ATP/WTA tour matches 2025– with start times, rounds, venues and set scores | `data/raw/espn/` |
+| [Valuebetennis](https://www.valuebetennis.com/donnees.htm) (CC BY 4.0) | about 487k ATP/WTA singles matches since 2021 at every level (ITF and Challenger included): surface, round, set scores, duration, Pinnacle opening and closing odds; current to the day of the run | `data/raw/valuebetennis/` |
+| Match Charting Project (CC BY-NC-SA 4.0) | 12,439 shot-by-shot charted matches with serve/return/rally tables, through Nov 2026 (mostly tour level) | `data/raw/charting/` |
+| Wikidata (CC0) | 12,382 players with ATP/WTA/ITF IDs: birth date, country, height, hand | `data/raw/wikidata/` |
 
 ### Updating (manual, picks up where the last run stopped)
 
@@ -35,6 +38,8 @@ Actions → `collect` → Run workflow, with `jobs` set to what to update:
   settled market not fetched yet. `kalshi_candles`: quotes for the same.
   `kalshi_events`: events, competitions and series rules.
 * `players`: the Sackmann mirror and ESPN days since the last run.
+* `results`: Valuebetennis (this year and last again), the Match Charting Project and
+  Wikidata, all refreshed in a few minutes.
 
 `chain: true` makes a long backfill start another run when its 5.5-hour budget
 runs out. Nothing runs on a schedule.
@@ -44,7 +49,7 @@ runs out. Nothing runs on a schedule.
 1. Join Kalshi and Novig markets to matches (players, start time, tier) and results.
 2. Closing price per market from trades; calibration and bias by tier, price
    range, favourite/underdog, time before start; Kalshi vs Novig vs Pinnacle
-   (tour level).
+   (Valuebetennis closing odds, every level).
 3. Market dynamics: when volume arrives, how far prices move, spreads and
    taker/maker flow.
 4. Then the model.
