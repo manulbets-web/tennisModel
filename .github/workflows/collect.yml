@@ -1,0 +1,131 @@
+name: collect
+# Pulls Kalshi and Novig tennis market data and free player / results data, and
+# commits it to data/raw/. No keys needed. A Kalshi or Novig backfill that runs
+# out of time starts another run of itself (input `chain`), until nothing is left.
+#
+# Start: Actions -> collect -> Run workflow, or change jobs/collect.trigger and push
+# (line 1: jobs, line 2: kalshi command, line 3: chain true/false, line 4: minutes).
+on:
+  push:
+    paths: ["jobs/collect.trigger"]
+  workflow_dispatch:
+    inputs:
+      jobs:
+        description: "space-separated: kalshi novig players"
+        default: "kalshi novig players"
+      kalshi_cmd:
+        description: "all (markets, then trades) | markets | trades"
+        default: "all"
+      chain:
+        description: "start another run when the time budget runs out (true/false)"
+        default: "true"
+      max_minutes:
+        description: "time budget per run, minutes"
+        default: "330"
+permissions:
+  contents: write
+  actions: write
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      jobs: ${{ steps.p.outputs.jobs }}
+      kalshi_cmd: ${{ steps.p.outputs.kalshi_cmd }}
+      chain: ${{ steps.p.outputs.chain }}
+      max_minutes: ${{ steps.p.outputs.max_minutes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        env:
+          IN_JOBS: ${{ github.event.inputs.jobs }}
+          IN_CMD: ${{ github.event.inputs.kalshi_cmd }}
+          IN_CHAIN: ${{ github.event.inputs.chain }}
+          IN_MAX: ${{ github.event.inputs.max_minutes }}
+        run: |
+          J="$IN_JOBS"; C="$IN_CMD"; H="$IN_CHAIN"; M="$IN_MAX"
+          if [ -z "$J" ]; then
+            J="$(sed -n 1p jobs/collect.trigger)"; C="$(sed -n 2p jobs/collect.trigger)"
+            H="$(sed -n 3p jobs/collect.trigger)"; M="$(sed -n 4p jobs/collect.trigger | grep -oE '^[0-9]+$' || true)"
+          fi
+          echo "jobs=${J:-kalshi novig players}" >> "$GITHUB_OUTPUT"
+          echo "kalshi_cmd=${C:-all}" >> "$GITHUB_OUTPUT"
+          echo "chain=${H:-true}" >> "$GITHUB_OUTPUT"
+          echo "max_minutes=${M:-330}" >> "$GITHUB_OUTPUT"
+
+  kalshi:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'kalshi')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency: {group: collect-kalshi, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: kalshi
+        continue-on-error: true
+        run: python scrapers/kalshi.py ${{ needs.plan.outputs.kalshi_cmd }} --max-minutes ${{ needs.plan.outputs.max_minutes }}
+      - name: commit
+        if: always()
+        run: .github/commit.sh data/raw/kalshi kalshi
+      - name: chain
+        if: always() && needs.plan.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAXMIN: ${{ needs.plan.outputs.max_minutes }}
+        run: |
+          L=$(cat data/raw/kalshi/trades_left.txt 2>/dev/null || echo 0)
+          echo "$L markets left"
+          if [ "$L" -gt 0 ]; then
+            gh workflow run collect.yml -f jobs=kalshi -f kalshi_cmd=trades -f chain=true -f max_minutes="$MAXMIN"
+          fi
+
+  novig:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'novig')
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    concurrency: {group: collect-novig, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: novig trades
+        continue-on-error: true
+        run: python scrapers/novig.py trades --max-minutes ${{ needs.plan.outputs.max_minutes }}
+      - name: novig catalog
+        continue-on-error: true
+        run: python scrapers/novig.py catalog
+      - name: commit
+        if: always()
+        run: .github/commit.sh data/raw/novig novig
+      - name: chain
+        if: always() && needs.plan.outputs.chain == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MAXMIN: ${{ needs.plan.outputs.max_minutes }}
+        run: |
+          L=$(cat data/raw/novig/days_left.txt 2>/dev/null || echo 0)
+          echo "$L days left"
+          if [ "$L" -gt 0 ]; then
+            gh workflow run collect.yml -f jobs=novig -f chain=true -f max_minutes="$MAXMIN"
+          fi
+
+  players:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'players')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: players and results
+        continue-on-error: true
+        run: python scrapers/players.py sackmann tennisdata
+      - name: commit
+        if: always()
+        run: .github/commit.sh "data/raw/sackmann data/raw/tennis_data" players
