@@ -98,6 +98,9 @@ jobs:
       - name: novig catalog
         continue-on-error: true
         run: python scrapers/novig.py catalog
+      - name: novig market lookups
+        continue-on-error: true
+        run: python scrapers/novig.py lookup --max-minutes ${{ needs.plan.outputs.max_minutes }}
       - name: commit
         if: always()
         run: .github/commit.sh data/raw/novig novig
@@ -108,8 +111,9 @@ jobs:
           MAXMIN: ${{ needs.plan.outputs.max_minutes }}
         run: |
           L=$(cat data/raw/novig/days_left.txt 2>/dev/null || echo 0)
-          echo "$L days left"
-          if [ "$L" -gt 0 ]; then
+          K=$(cat data/raw/novig/lookup_left.txt 2>/dev/null || echo 0)
+          echo "$L days, $K market lookups left"
+          if [ "$L" -gt 0 ] || [ "$K" -gt 0 ]; then
             gh workflow run collect.yml -f jobs=novig -f chain=true -f max_minutes="$MAXMIN"
           fi
 

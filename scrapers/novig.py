@@ -179,18 +179,84 @@ def catalog(http: Http, start: str) -> None:
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
 
 
+def lookup(http: Http, max_minutes: float) -> None:
+    """Details of every traded market and its event, by id (the catalog's lists drop
+    finished matches, but single records may still be served). Moneylines first, then
+    the rest by traded volume. -> catalog/market_lookup.jsonl.gz, catalog/event_lookup.jsonl.gz"""
+    import pandas as pd
+    t0 = time.time()
+    out = RAW / "catalog"
+    out.mkdir(parents=True, exist_ok=True)
+    tr = pd.concat(pd.read_csv(f, dtype=str, usecols=["marketId", "marketType", "side", "qty"])
+                   for f in sorted((RAW / "trades").glob("*.csv.gz")))
+    tr["qty"] = pd.to_numeric(tr.qty, errors="coerce")
+    v = tr[tr.side == "TAKER"].groupby(["marketId", "marketType"]).qty.sum().reset_index()
+    v["first"] = v.marketType.ne("MONEY")
+    v = v.sort_values(["first", "qty"], ascending=[True, False])
+
+    def seen(name, key):
+        ids = set()
+        f = out / name
+        if f.exists():
+            with gzip.open(f, "rt") as fh:
+                for line in fh:
+                    try:
+                        ids.add(json.loads(line).get(key))
+                    except ValueError:
+                        pass
+        return ids
+    done_m, done_e = seen("market_lookup.jsonl.gz", "_id"), seen("event_lookup.jsonl.gz", "_id")
+    todo = [m for m in v.marketId if m not in done_m]
+    print(len(v), "traded markets;", len(done_m), "looked up;", len(todo), "to do", flush=True)
+    events, n, fails = [], 0, 0
+    with gzip.open(out / "market_lookup.jsonl.gz", "at") as fm, gzip.open(out / "event_lookup.jsonl.gz", "at") as fe:
+        for mid in todo:
+            if (time.time() - t0) / 60 > max_minutes:
+                print("time budget reached", flush=True)
+                break
+            r = http.get(f"{API}/catalog/markets/{mid}")
+            rec = {"_id": mid, "_status": r.status_code}
+            if r.status_code == 200:
+                rec.update(r.json() if isinstance(r.json(), dict) else {"data": r.json()})
+            else:
+                fails += 1
+            fm.write(json.dumps(rec) + "\n")
+            n += 1
+            ev = rec.get("eventId") or (rec.get("market") or {}).get("eventId")
+            if ev and ev not in done_e:
+                done_e.add(ev)
+                re_ = http.get(f"{API}/catalog/events/{ev}")
+                erec = {"_id": ev, "_status": re_.status_code}
+                if re_.status_code == 200:
+                    erec.update(re_.json() if isinstance(re_.json(), dict) else {"data": re_.json()})
+                fe.write(json.dumps(erec) + "\n")
+            if n == 3:
+                print("sample:", json.dumps(rec)[:800], flush=True)
+            if n % 500 == 0:
+                print(n, "markets looked up;", fails, "not found;", (time.time() - t0) / 60, "min", flush=True)
+                fm.flush(); fe.flush()
+            if n >= 50 and fails == n:
+                print("every lookup failed: this endpoint does not serve single markets", flush=True)
+                break
+    left = len(todo) - n if not (n >= 50 and fails == n) else 0
+    (RAW / "lookup_left.txt").write_text(str(left))
+    print(n, "looked up this run;", fails, "failed;", left, "left", flush=True)
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["trades", "catalog", "all"])
+    ap.add_argument("cmd", choices=["trades", "catalog", "lookup", "all"])
     ap.add_argument("--start", default="2026-08-01")
     ap.add_argument("--max-minutes", type=float, default=300)
     ap.add_argument("--redo", action="store_true")
     a = ap.parse_args()
-    http = Http(delay=0.4)
+    http = Http(delay=0.3)
     if a.cmd in ("trades", "all"):
         trades(http, a.start, a.max_minutes, a.redo)
     if a.cmd in ("catalog", "all"):
         catalog(http, a.start)
+    if a.cmd in ("lookup", "all"):
+        lookup(http, a.max_minutes)
 
 
 if __name__ == "__main__":
