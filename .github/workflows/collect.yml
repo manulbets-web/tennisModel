@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "space-separated: kalshi kalshi_events kalshi_candles novig players results"
+        description: "space-separated: kalshi kalshi_events kalshi_candles kalshi_prematch novig players results"
         default: "kalshi novig players results"
       kalshi_cmd:
         description: "all (markets, events, then trades) | markets | events | trades"
@@ -194,3 +194,25 @@ jobs:
       - name: commit
         if: always()
         run: .github/commit.sh "data/raw/valuebetennis data/raw/charting data/raw/wikidata" results
+
+  kalshi_prematch:
+    needs: plan
+    if: contains(format(' {0} ', needs.plan.outputs.jobs), ' kalshi_prematch ')
+    runs-on: ubuntu-latest
+    timeout-minutes: 200
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [0, 1, 2]
+    concurrency: {group: "collect-kalshi-prematch-${{ matrix.shard }}", cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: quotes around match start for derivative markets
+        continue-on-error: true
+        run: python scrapers/kalshi_prematch.py --shard ${{ matrix.shard }} --shards 3 --max-minutes 170
+      - name: commit
+        if: always()
+        run: .github/commit.sh "data/raw/kalshi/prematch data/raw/kalshi/prematch_done_${{ matrix.shard }}.csv" kalshi-prematch-${{ matrix.shard }}
