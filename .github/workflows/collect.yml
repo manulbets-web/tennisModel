@@ -78,7 +78,7 @@ jobs:
           L=$(cat data/raw/kalshi/trades_left.txt 2>/dev/null || echo 0)
           echo "$L markets left"
           if [ "$L" -gt 0 ]; then
-            gh workflow run collect.yml -f jobs=kalshi -f kalshi_cmd=trades -f chain=true -f max_minutes="$MAXMIN"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/collect.yml/dispatches" -f ref=main -f "inputs[jobs]=kalshi" -f "inputs[kalshi_cmd]=trades" -f "inputs[chain]=true" -f "inputs[max_minutes]=$MAXMIN"
           fi
 
   novig:
@@ -114,7 +114,7 @@ jobs:
           K=$(cat data/raw/novig/lookup_left.txt 2>/dev/null || echo 0)
           echo "$L days, $K market lookups left"
           if [ "$L" -gt 0 ] || [ "$K" -gt 0 ]; then
-            gh workflow run collect.yml -f jobs=novig -f chain=true -f max_minutes="$MAXMIN"
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/collect.yml/dispatches" -f ref=main -f "inputs[jobs]=novig" -f "inputs[chain]=true" -f "inputs[max_minutes]=$MAXMIN"
           fi
 
   players:
