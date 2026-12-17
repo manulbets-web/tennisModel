@@ -217,7 +217,7 @@ market are read 20 minutes before the start. The winner mid, with one calibratio
 Pinnacle data from 2021-2024 and has seen nothing from Kalshi. Results are Kalshi's own
 settlements. 4,593 matches had a two-sided winner quote that had not moved more than 3 cents in
 the previous 20 minutes; 17,756 of their derivative markets had a two-sided quote no wider than
-10 cents (2026-02-19 to 2026-12-16, nine tenths of them from June on). Best of three only.
+10 cents (2026-02-19 to 2026-12-16, 96% of them from June on). Best of three only.
 
 | Markets | Count | Yes happened | Kalshi mid | Model | Log loss Kalshi | Log loss model | Disagreement slope (95% CI) |
 |---|---:|---:|---:|---:|---:|---:|---:|
