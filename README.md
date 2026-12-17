@@ -44,12 +44,28 @@ Actions → `collect` → Run workflow, with `jobs` set to what to update:
 `chain: true` makes a long backfill start another run when its 5.5-hour budget
 runs out. Nothing runs on a schedule.
 
+## Step 2: model
+
+Design, equations, identifiability and first results: [docs/MODEL.md](docs/MODEL.md).
+
+* `tennis/markov.py`: exact scoring from two serve-point probabilities.
+* `tennis/filter.py`: sequential filter for each player's strength and style.
+* `tennis/pinning.py`: solves strength from a moneyline and prices first set, set score,
+  total games and game handicap.
+
+```
+python scripts/tune_filter.py atp        # filter hyperparameters -> models/filter_atp.json
+python scripts/validate_derivs.py atp    # pinning fit and out-of-sample check -> reports/derivs_atp.md
+python -m pytest tests
+```
+
+First results (2025 on, 78k matches priced off the Pinnacle close): the fitted model beats
+independent points clearly and player style adds to men's totals, but it still makes matches
+slightly too long, most of all for heavy favourites. Not yet compared with Kalshi or Novig
+prices.
+
 ## Next steps
 
-1. Join Kalshi and Novig markets to matches (players, start time, tier) and results.
-2. Closing price per market from trades; calibration and bias by tier, price
-   range, favourite/underdog, time before start; Kalshi vs Novig vs Pinnacle
-   (Valuebetennis closing odds, every level).
-3. Market dynamics: when volume arrives, how far prices move, spreads and
-   taker/maker flow.
-4. Then the model.
+1. Fix the remaining misfit in the spread around the price (docs/MODEL.md, section 7).
+2. Join Kalshi and Novig derivative markets to matches and compare prices with the model.
+3. Retirement rules, best of five, tournament speed.

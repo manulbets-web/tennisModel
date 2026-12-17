@@ -66,6 +66,11 @@
   through 17 Dec 2026). Each row has the tournament, its category, the surface, the
   round, both players (with site IDs), the set score, the winner and the duration, plus
   Pinnacle's opening and last pre-match odds. No quote timestamps.
+  **Score orientation changes inside the file**: until the end of 2025 the score is written
+  from joueur1's side; from January 2026 it is written winner-first (completed matches agree
+  with `vainqueur_id` 99.9% of the time under that rule, 60-69% without it). `tennis/data.py`
+  orients completed matches by who won and unfinished ones by the month's convention. From
+  2026 joueur1 is also the winner more often than not (60-69%), so player order is not random.
   Coverage from 2 June to 15 Dec 2026, by category:
 
   | Category | Matches | Has score | Has Pinnacle close |

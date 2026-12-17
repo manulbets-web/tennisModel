@@ -1,0 +1,41 @@
+{
+ "tour": "wta",
+ "names": [
+  "sd_a_day",
+  "sd_d_day",
+  "q_delta",
+  "q_sigma",
+  "v0_a",
+  "v0_d",
+  "v_surf",
+  "alpha_a",
+  "beta_a",
+  "alpha_d",
+  "beta_d",
+  "kappa",
+  "eta"
+ ],
+ "par": [
+  0.0113,
+  0.0015,
+  0.2805,
+  0.0594,
+  1.596,
+  0.0643,
+  0.033,
+  2.3239,
+  -0.4842,
+  0.5723,
+  -0.076,
+  1.1977,
+  0.0005
+ ],
+ "train_nll": 4.51933,
+ "holdout_nll": 1.41279,
+ "default_train_nll": 4.54494,
+ "default_holdout_nll": 1.45256,
+ "evals": 131,
+ "train": "2020-2024",
+ "holdout": "2025 to June 2026",
+ "note": "Nelder-Mead stopped at this evaluation; parameters rounded to 4 decimals"
+}

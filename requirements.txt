@@ -5,3 +5,5 @@ pyarrow>=15
 openpyxl>=3.1
 xlrd>=2.0
 pytest>=8.0
+numba
+scipy

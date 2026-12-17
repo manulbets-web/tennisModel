@@ -1,0 +1,41 @@
+{
+ "tour": "atp",
+ "names": [
+  "sd_a_day",
+  "sd_d_day",
+  "q_delta",
+  "q_sigma",
+  "v0_a",
+  "v0_d",
+  "v_surf",
+  "alpha_a",
+  "beta_a",
+  "alpha_d",
+  "beta_d",
+  "kappa",
+  "eta"
+ ],
+ "par": [
+  0.0085,
+  0.0036,
+  0.2297,
+  0.0525,
+  0.5252,
+  0.0737,
+  0.0263,
+  2.5002,
+  -0.2634,
+  0.4493,
+  -0.1032,
+  1.2986,
+  0.0005
+ ],
+ "train_nll": 3.58222,
+ "holdout_nll": 1.4504,
+ "default_train_nll": 3.60516,
+ "default_holdout_nll": 1.49267,
+ "evals": 176,
+ "train": "2020-2024",
+ "holdout": "2025 to June 2026",
+ "note": "Nelder-Mead stopped at this evaluation; parameters rounded to 4 decimals"
+}
