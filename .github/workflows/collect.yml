@@ -11,7 +11,7 @@ on:
   workflow_dispatch:
     inputs:
       jobs:
-        description: "space-separated: kalshi novig players"
+        description: "space-separated: kalshi kalshi_events novig players"
         default: "kalshi novig players"
       kalshi_cmd:
         description: "all (markets, events, then trades) | markets | events | trades"
@@ -80,6 +80,24 @@ jobs:
           if [ "$L" -gt 0 ]; then
             gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/collect.yml/dispatches" -f ref=main -f "inputs[jobs]=kalshi" -f "inputs[kalshi_cmd]=trades" -f "inputs[chain]=true" -f "inputs[max_minutes]=$MAXMIN"
           fi
+
+  kalshi_events:
+    needs: plan
+    if: contains(needs.plan.outputs.jobs, 'kalshi_events')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    concurrency: {group: collect-kalshi-events, cancel-in-progress: false}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: kalshi events
+        continue-on-error: true
+        run: python scrapers/kalshi.py events
+      - name: commit
+        if: always()
+        run: .github/commit.sh data/raw/kalshi/events.csv.gz kalshi-events
 
   novig:
     needs: plan
