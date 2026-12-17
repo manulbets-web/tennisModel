@@ -1,0 +1,364 @@
+[
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "FINAL",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"items\":[]}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "SETTLED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"items\":[]}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "CLOSED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'CLOSED': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "COMPLETED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'COMPLETED': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "RESOLVED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'RESOLVED': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "CLOSED_POSTGAME",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'CLOSED_POSTGAME': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "OPEN_LIVE",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'OPEN_LIVE': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "LIVE",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'LIVE': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/events",
+  "params": {
+   "league": "ATP",
+   "status": "ALL",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 400,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"INVALID_QUERY\",\"message\":\"invalid segment 'ALL': the string is not in the vocabulary\"}"
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "SETTLED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "CLOSED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "RESOLVED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "FINAL",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "SUSPENDED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "GRADED",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "league": "ATP",
+   "status": "ALL",
+   "startsAfter": 1785542400000,
+   "startsBefore": 1797292800000,
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a27009-fe10-7533-a705-0cae517d4082\",\"description\":\"I. Marcondes @ T. Cigarran t2.5\",\"eventId\":\"01a26c76-2493-7991-9dea-0b58e7d29926\",\"marketType\":\"TOTAL_SETS\",\"strike\":\"2.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797255000000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0."
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "marketId": "01a07917-32a9-77d1-8bdf-810f0d815e26"
+  },
+  "code": 200,
+  "n_items": 500,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a28214-02b0-70e0-a647-37f975d05b46\",\"description\":\"MIN +18.5\",\"eventId\":\"01a27281-a9c7-7250-b5fb-5555595bc793\",\"marketType\":\"SPREAD\",\"strike\":\"18.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797474900000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\",\"charged\":\"WHEN_LIVE\"}"
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "marketIds": "01a07917-32a9-77d1-8bdf-810f0d815e26"
+  },
+  "code": 200,
+  "n_items": 500,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a28214-02b0-70e0-a647-37f975d05b46\",\"description\":\"MIN +18.5\",\"eventId\":\"01a27281-a9c7-7250-b5fb-5555595bc793\",\"marketType\":\"SPREAD\",\"strike\":\"18.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797474900000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\",\"charged\":\"WHEN_LIVE\"}"
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "ids": "01a07917-32a9-77d1-8bdf-810f0d815e26"
+  },
+  "code": 200,
+  "n_items": 500,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a28214-02b0-70e0-a647-37f975d05b46\",\"description\":\"MIN +18.5\",\"eventId\":\"01a27281-a9c7-7250-b5fb-5555595bc793\",\"marketType\":\"SPREAD\",\"strike\":\"18.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797474900000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\",\"charged\":\"WHEN_LIVE\"}"
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "id": "01a07917-32a9-77d1-8bdf-810f0d815e26"
+  },
+  "code": 200,
+  "n_items": 500,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a28214-02b0-70e0-a647-37f975d05b46\",\"description\":\"MIN +18.5\",\"eventId\":\"01a27281-a9c7-7250-b5fb-5555595bc793\",\"marketType\":\"SPREAD\",\"strike\":\"18.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797474900000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\",\"charged\":\"WHEN_LIVE\"}"
+ },
+ {
+  "path": "/catalog/markets/01a07917-32a9-77d1-8bdf-810f0d815e26/book",
+  "params": {
+   "depth": 1
+  },
+  "code": 404,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"MARKET_NOT_FOUND\",\"message\":\"Market not found\"}"
+ },
+ {
+  "path": "/markets/01a07917-32a9-77d1-8bdf-810f0d815e26",
+  "params": {},
+  "code": 401,
+  "n_items": null,
+  "statuses": null,
+  "snippet": "Missing credentials"
+ },
+ {
+  "path": "/catalog/markets/01a07917-32a9-77d1-8bdf-810f0d815e26/trades",
+  "params": {},
+  "code": 404,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"code\":\"MARKET_NOT_FOUND\",\"message\":\"Market not found\"}"
+ },
+ {
+  "path": "/catalog/leagues",
+  "params": {},
+  "code": 401,
+  "n_items": null,
+  "statuses": null,
+  "snippet": "Missing credentials"
+ },
+ {
+  "path": "/catalog/sports",
+  "params": {},
+  "code": 401,
+  "n_items": null,
+  "statuses": null,
+  "snippet": "Missing credentials"
+ },
+ {
+  "path": "/catalog/events/01a27b32-894c-7b73-bdbd-ebdd4cf614dd",
+  "params": {},
+  "code": 200,
+  "n_items": 0,
+  "statuses": [],
+  "snippet": "{\"eventId\":\"01a27b32-894c-7b73-bdbd-ebdd4cf614dd\",\"description\":\"Luis Carlos Alvarez @ Preston Brown Round of 16\",\"sport\":\"TENNIS\",\"league\":\"ATP\",\"status\":\"FINAL\",\"startsTs\":1797445500000,\"ids\":{\"oo\":\"20261216F31356F4\",\"sr\":\"sr:match:77651976\"}}"
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "eventId": "01a27b32-894c-7b73-bdbd-ebdd4cf614dd",
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a28214-02b0-70e0-a647-37f975d05b46\",\"description\":\"MIN +18.5\",\"eventId\":\"01a27281-a9c7-7250-b5fb-5555595bc793\",\"marketType\":\"SPREAD\",\"strike\":\"18.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797474900000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\",\"charged\":\"WHEN_LIVE\"}"
+ },
+ {
+  "path": "/catalog/markets",
+  "params": {
+   "eventIds": "01a27b32-894c-7b73-bdbd-ebdd4cf614dd",
+   "limit": 50
+  },
+  "code": 200,
+  "n_items": 50,
+  "statuses": [
+   "OPEN"
+  ],
+  "snippet": "{\"items\":[{\"marketId\":\"01a28214-18a8-7bc1-88d1-25842550f599\",\"description\":\"MIN +22.5 1H\",\"eventId\":\"01a27281-a9c7-7250-b5fb-5555595bc793\",\"marketType\":\"SPREAD_1H\",\"strike\":\"22.5\",\"status\":\"OPEN\",\"voids\":\"FMV\",\"startsTs\":1797474900000,\"fee\":{\"preGame\":{\"coefficient\":\"0.03\",\"makerCredit\":\"0\"},\"live\":{\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\"},\"coefficient\":\"0.06\",\"makerCredit\":\"0.1\",\"charged\":\"WHEN_"
+ }
+]
