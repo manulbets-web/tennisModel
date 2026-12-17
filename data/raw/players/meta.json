@@ -1,0 +1,371 @@
+{
+ "JeffSackmann/tennis_atp": {
+  "error": "fatal: could not read Username for 'https://github.com': terminal prompts disabled"
+ },
+ "JeffSackmann/tennis_wta": {
+  "error": "fatal: could not read Username for 'https://github.com': terminal prompts disabled"
+ },
+ "Aneeshers/tennis-sackmann-archive": {
+  "last_commit": "2026-06-25T16:35:33-07:00 Archive of Jeff Sackmann tennis datasets (slam point-by-point, ATP, WTA)",
+  "files": {
+   "atp__atp_matches_2018.csv": {
+    "rows": 2897,
+    "latest": "20181123"
+   },
+   "atp__atp_matches_2019.csv": {
+    "rows": 2806,
+    "latest": "20191124"
+   },
+   "atp__atp_matches_2020.csv": {
+    "rows": 1462,
+    "latest": "20201116"
+   },
+   "atp__atp_matches_2021.csv": {
+    "rows": 2733,
+    "latest": "20211205"
+   },
+   "atp__atp_matches_2022.csv": {
+    "rows": 2917,
+    "latest": "20221127"
+   },
+   "atp__atp_matches_2023.csv": {
+    "rows": 2986,
+    "latest": "20231127"
+   },
+   "atp__atp_matches_2024.csv": {
+    "rows": 3076,
+    "latest": "20241218"
+   },
+   "atp__atp_matches_2025.csv": {
+    "rows": 2944,
+    "latest": "20251217"
+   },
+   "atp__atp_matches_2026.csv": {
+    "rows": 1449,
+    "latest": "20260525"
+   },
+   "atp__atp_matches_futures_2018.csv": {
+    "rows": 16986,
+    "latest": "20181224"
+   },
+   "atp__atp_matches_futures_2019.csv": {
+    "rows": 16598,
+    "latest": "20191230"
+   },
+   "atp__atp_matches_futures_2020.csv": {
+    "rows": 4586,
+    "latest": "20201228"
+   },
+   "atp__atp_matches_futures_2021.csv": {
+    "rows": 11833,
+    "latest": "20211227"
+   },
+   "atp__atp_matches_futures_2022.csv": {
+    "rows": 16306,
+    "latest": "20221226"
+   },
+   "atp__atp_matches_futures_2023.csv": {
+    "rows": 17626,
+    "latest": "20231225"
+   },
+   "atp__atp_matches_futures_2024.csv": {
+    "rows": 18423,
+    "latest": "20241216"
+   },
+   "atp__atp_matches_futures_2025.csv": {
+    "rows": 17906,
+    "latest": "20251229"
+   },
+   "atp__atp_matches_futures_2026.csv": {
+    "rows": 6894,
+    "latest": "20260601"
+   },
+   "atp__atp_matches_qual_chall_2018.csv": {
+    "rows": 9920,
+    "latest": "20181119"
+   },
+   "atp__atp_matches_qual_chall_2019.csv": {
+    "rows": 8970,
+    "latest": "20191118"
+   },
+   "atp__atp_matches_qual_chall_2020.csv": {
+    "rows": 3288,
+    "latest": "20201130"
+   },
+   "atp__atp_matches_qual_chall_2021.csv": {
+    "rows": 7497,
+    "latest": "20211213"
+   },
+   "atp__atp_matches_qual_chall_2022.csv": {
+    "rows": 10016,
+    "latest": "20221128"
+   },
+   "atp__atp_matches_qual_chall_2023.csv": {
+    "rows": 10663,
+    "latest": "20231127"
+   },
+   "atp__atp_matches_qual_chall_2024.csv": {
+    "rows": 11190,
+    "latest": "20241125"
+   },
+   "atp__atp_matches_qual_chall_2025.csv": {
+    "rows": 11629,
+    "latest": "20251124"
+   },
+   "atp__atp_matches_qual_chall_2026.csv": {
+    "rows": 5745,
+    "latest": "20260601"
+   },
+   "atp__atp_players.csv": {
+    "rows": 66912
+   },
+   "atp__atp_rankings_20s.csv": {
+    "rows": 516461,
+    "latest": "20251229"
+   },
+   "atp__atp_rankings_current.csv": {
+    "rows": 36468,
+    "latest": "20260608"
+   },
+   "slam_pointbypoint__2018-ausopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2018-ausopen-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2018-frenchopen-matches-mixed.csv": {
+    "rows": 30
+   },
+   "slam_pointbypoint__2018-frenchopen-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2018-usopen-matches.csv": {
+    "rows": 178
+   },
+   "slam_pointbypoint__2018-wimbledon-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2019-ausopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2019-ausopen-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2019-frenchopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2019-frenchopen-matches.csv": {
+    "rows": 252
+   },
+   "slam_pointbypoint__2019-usopen-matches-mixed.csv": {
+    "rows": 27
+   },
+   "slam_pointbypoint__2019-usopen-matches.csv": {
+    "rows": 251
+   },
+   "slam_pointbypoint__2019-wimbledon-matches-mixed.csv": {
+    "rows": 46
+   },
+   "slam_pointbypoint__2019-wimbledon-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2020-ausopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2020-ausopen-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2020-frenchopen-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2020-usopen-matches.csv": {
+    "rows": 248
+   },
+   "slam_pointbypoint__2021-ausopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2021-ausopen-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2021-frenchopen-matches-mixed.csv": {
+    "rows": 15
+   },
+   "slam_pointbypoint__2021-frenchopen-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2021-usopen-matches-mixed.csv": {
+    "rows": 30
+   },
+   "slam_pointbypoint__2021-usopen-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2021-wimbledon-matches-mixed.csv": {
+    "rows": 39
+   },
+   "slam_pointbypoint__2021-wimbledon-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2022-usopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2022-usopen-matches.csv": {
+    "rows": 252
+   },
+   "slam_pointbypoint__2022-wimbledon-matches-mixed.csv": {
+    "rows": 22
+   },
+   "slam_pointbypoint__2022-wimbledon-matches.csv": {
+    "rows": 252
+   },
+   "slam_pointbypoint__2023-usopen-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2023-usopen-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2023-wimbledon-matches-mixed.csv": {
+    "rows": 31
+   },
+   "slam_pointbypoint__2023-wimbledon-matches.csv": {
+    "rows": 254
+   },
+   "slam_pointbypoint__2024-usopen-matches-mixed.csv": {
+    "rows": 30
+   },
+   "slam_pointbypoint__2024-usopen-matches.csv": {
+    "rows": 253
+   },
+   "slam_pointbypoint__2024-wimbledon-matches.csv": {
+    "rows": 252
+   },
+   "wta__wta_matches_2018.csv": {
+    "rows": 2756,
+    "latest": "20181110"
+   },
+   "wta__wta_matches_2019.csv": {
+    "rows": 2743,
+    "latest": "20191216"
+   },
+   "wta__wta_matches_2020.csv": {
+    "rows": 1276,
+    "latest": "20201109"
+   },
+   "wta__wta_matches_2021.csv": {
+    "rows": 2597,
+    "latest": "20211110"
+   },
+   "wta__wta_matches_2022.csv": {
+    "rows": 2594,
+    "latest": "20221113"
+   },
+   "wta__wta_matches_2023.csv": {
+    "rows": 2810,
+    "latest": "20231110"
+   },
+   "wta__wta_matches_2024.csv": {
+    "rows": 2689,
+    "latest": "20241125"
+   },
+   "wta__wta_matches_2025.csv": {
+    "rows": 2795,
+    "latest": "20251101"
+   },
+   "wta__wta_matches_2026.csv": {
+    "rows": 1295,
+    "latest": "20260525"
+   },
+   "wta__wta_matches_qual_itf_2018.csv": {
+    "rows": 18576,
+    "latest": "20181217"
+   },
+   "wta__wta_matches_qual_itf_2019.csv": {
+    "rows": 29423,
+    "latest": "20191230"
+   },
+   "wta__wta_matches_qual_itf_2020.csv": {
+    "rows": 9426,
+    "latest": "20201228"
+   },
+   "wta__wta_matches_qual_itf_2021.csv": {
+    "rows": 24189,
+    "latest": "20211227"
+   },
+   "wta__wta_matches_qual_itf_2022.csv": {
+    "rows": 33105,
+    "latest": "20221226"
+   },
+   "wta__wta_matches_qual_itf_2023.csv": {
+    "rows": 34322,
+    "latest": "20231225"
+   },
+   "wta__wta_matches_qual_itf_2024.csv": {
+    "rows": 38281,
+    "latest": "20241216"
+   },
+   "wta__wta_matches_qual_itf_2025.csv": {
+    "rows": 21615,
+    "latest": "20251229"
+   },
+   "wta__wta_matches_qual_itf_2026.csv": {
+    "rows": 8975,
+    "latest": "20260602"
+   },
+   "wta__wta_players.csv": {
+    "rows": 70571
+   },
+   "wta__wta_rankings_20s.csv": {
+    "rows": 412744,
+    "latest": "20251229"
+   },
+   "wta__wta_rankings_current.csv": {
+    "rows": 35145,
+    "latest": "20260608"
+   }
+  }
+ },
+ "Tennismylife/TML-Database": {
+  "last_commit": "2026-10-27T00:54:00+01:00 Explicitly prohibit unauthorized commercial data and prediction-model use",
+  "files": {
+   "2018.csv": {
+    "rows": 2926,
+    "latest": "20181123"
+   },
+   "2019.csv": {
+    "rows": 2806,
+    "latest": "20191124"
+   },
+   "2020.csv": {
+    "rows": 1466,
+    "latest": "20201116"
+   },
+   "2021.csv": {
+    "rows": 2735,
+    "latest": "20211205"
+   },
+   "2022.csv": {
+    "rows": 2918,
+    "latest": "20221127"
+   },
+   "2023.csv": {
+    "rows": 2995,
+    "latest": "20231127"
+   },
+   "2024.csv": {
+    "rows": 3076,
+    "latest": "20241218"
+   },
+   "2025.csv": {
+    "rows": 2944,
+    "latest": "20251222"
+   },
+   "2026.csv": {
+    "rows": 137,
+    "latest": "20260117"
+   },
+   "ongoing_tourneys.csv": {
+    "rows": 80,
+    "latest": "20260121"
+   }
+  }
+ }
+}
