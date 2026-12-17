@@ -1,0 +1,27 @@
+name: probe
+# One-off checks of a data source: runs the given script and commits data/raw.
+on:
+  workflow_dispatch:
+    inputs:
+      script:
+        description: "script to run, e.g. scrapers/novig_probe.py"
+        default: "scrapers/novig_probe.py"
+permissions:
+  contents: write
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - name: run
+        continue-on-error: true
+        env:
+          SCRIPT: ${{ github.event.inputs.script }}
+        run: python "$SCRIPT"
+      - name: commit
+        if: always()
+        run: .github/commit.sh data/raw probe
