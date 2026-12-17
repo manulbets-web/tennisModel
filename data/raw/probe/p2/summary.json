@@ -1,0 +1,94 @@
+[
+ {
+  "name": "espn competitor stats",
+  "url": "https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/865-2026/competitions/187768/competitors/11641/statistics",
+  "code": 404,
+  "bytes": 109,
+  "hits": {},
+  "file": null
+ },
+ {
+  "name": "espn plays",
+  "url": "https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/865-2026/competitions/187768/plays",
+  "code": 200,
+  "bytes": 64,
+  "hits": {},
+  "file": "espn_plays.json"
+ },
+ {
+  "name": "coretennis home",
+  "url": "https://www.coretennis.net/majic/pageServer/0i010100m6/en/2026-CoreTennis-Stats-Home.html",
+  "code": 200,
+  "bytes": 33876,
+  "hits": {
+   "ITF": 2
+  },
+  "file": "coretennis_home.html"
+ },
+ {
+  "name": "coretennis challenger stats",
+  "url": "https://www.coretennis.net/majic/pageServer/0p010000mb/en/2026-ATP-Challengers-Stats.html",
+  "code": 200,
+  "bytes": 36264,
+  "hits": {
+   "ITF": 1,
+   "Challenger": 12
+  },
+  "file": "coretennis_challenger_stats.html"
+ },
+ {
+  "name": "tennistemple atp",
+  "url": "https://en.tennistemple.com/competitions/atp",
+  "code": 403,
+  "bytes": 51,
+  "hits": {},
+  "file": null
+ },
+ {
+  "name": "tennislive home",
+  "url": "https://www.tennislive.net/",
+  "code": 403,
+  "bytes": 34,
+  "hits": {},
+  "file": null
+ },
+ {
+  "name": "tennisabstract elo atp",
+  "url": "https://www.tennisabstract.com/reports/atp_elo_ratings.html",
+  "code": 403,
+  "bytes": 66,
+  "hits": {},
+  "file": null
+ },
+ {
+  "name": "tennisabstract elo wta",
+  "url": "https://www.tennisabstract.com/reports/wta_elo_ratings.html",
+  "code": 403,
+  "bytes": 66,
+  "hits": {},
+  "file": null
+ },
+ {
+  "name": "huggingface sackmann tree",
+  "url": "https://huggingface.co/api/datasets/Aneeshers/tennis-sackmann-archive/tree/main/atp",
+  "code": 200,
+  "bytes": 21719,
+  "hits": {},
+  "file": "huggingface_sackmann_tree.json"
+ },
+ {
+  "name": "JeffSackmann/tennis_MatchChartingProject",
+  "code": 0,
+  "out": "4d704ceefc1348940b5daaab15d8c424ee21d984\tHEAD\n"
+ },
+ {
+  "name": "JeffSackmann/tennis_pointbypoint",
+  "code": 128,
+  "out": "remote: Repository not found.\nfatal: repository 'https://github.com/JeffSackmann/tennis_pointbypoint/' not found\n"
+ },
+ {
+  "name": "JeffSackmann/tennis_slam_pointbypoint",
+  "code": 128,
+  "out": "remote: Repository not found.\nfatal: repository 'https://github.com/JeffSackmann/tennis_slam_pointbypoint/' not found\n"
+ }
+]
