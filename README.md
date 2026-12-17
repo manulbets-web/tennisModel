@@ -5,23 +5,39 @@ point-level Markov model (serve hold → games → sets → match, reusing the
 DartsModel engine) price match winners, game handicaps and total games better
 than the exchanges do?
 
-## Step 1: data (in progress)
+## Step 1: data
 
 All collection runs on GitHub Actions (`.github/workflows/collect.yml`) and
-commits to `data/raw/`. No API keys.
+commits to `data/raw/`. No API keys. Details and caveats: `docs/DATA_SOURCES.md`.
 
 | Source | What | Where |
 |---|---|---|
-| Kalshi public API | every tennis series and market (ATP, WTA, Challenger, ITF, doubles), live and historical tiers, with results | `data/raw/kalshi/markets.csv.gz` |
-| Kalshi public API | every trade on every settled match market (price, size, taker side, time) | `data/raw/kalshi/trades/*.parquet` |
-| Novig daily trade files (`data.novig.com`) | every Novig tennis trade, all columns | `data/raw/novig/trades/<day>.csv.gz` |
-| Novig public catalog | tennis events, markets, outcomes, start times | `data/raw/novig/catalog/` |
-| Jeff Sackmann's data, via a public mirror (his own repos no longer allow anonymous access) | player bios, rankings, matches with serve/return stats to mid-2026 (tour, Challenger, ITF); CC BY-NC-SA 4.0 | `data/raw/players/` |
-| ESPN public scoreboard | ATP/WTA tour matches 2025– with winners and set scores; current rankings | `data/raw/espn/` |
+| Kalshi | 234,611 tennis markets in 151 series (ATP, WTA, Challenger, ITF, doubles, set winners, game spreads/totals) with results | `data/raw/kalshi/markets.csv.gz` |
+| Kalshi | 108,843 events with their competition (tournament and draw); series rules (retirement, no-start) and fee types | `events.csv.gz`, `series_detail.json` |
+| Kalshi | every trade on settled markets as one-minute bars: count, contracts, VWAP, OHLC, contracts bought by yes-takers, largest trade (backfill running: tour and Challenger winners first, then ITF, then set/game markets) | `bars_1m/*.parquet`, `trades_done.csv` |
+| Kalshi | quotes: hourly yes bid/ask over each market's life, one-minute bid/ask for its last 6 hours (tour and Challenger winners; backfill running) | `candles_1h/`, `candles_1m_last/` |
+| Novig | every tennis trade since 3 Aug 2026 (taker and maker rows) | `data/raw/novig/trades/<day>.csv.gz` |
+| Novig | catalog snapshots: names, start times, lines, outcome ids and Sportradar ids of the markets open at each run | `data/raw/novig/catalog/*_seen.csv.gz`, `coverage.json` |
+| Jeff Sackmann's data (public mirror) | player bios, rankings, matches with serve/return stats to June 2026 (tour, Challenger, ITF); CC BY-NC-SA 4.0 | `data/raw/players/` |
+| ESPN public scoreboard | ATP/WTA tour matches 2025– with start times, rounds, venues and set scores | `data/raw/espn/` |
 
-Run: Actions → `collect` → Run workflow, or edit `jobs/collect.trigger` and
-push. Backfills that run out of time start another run of themselves until
-nothing is left (`chain`).
+### Updating (manual, picks up where the last run stopped)
+
+Actions → `collect` → Run workflow, with `jobs` set to what to update:
+
+* `novig`: downloads the trade days since the last run, then snapshots the catalog.
+  Novig drops markets from its catalog once they finish, so a market's names and
+  line are only kept if a run happened while it was open. Matches are listed about
+  a day ahead, so running once a day (before the day's matches) catches most of
+  them; `catalog/coverage.json` shows the share of traded markets that got named.
+  Past moneylines can be named by matching them to Kalshi matches instead.
+* `kalshi`: relists the markets (about 20 minutes), then fetches trades for every
+  settled market not fetched yet. `kalshi_candles`: quotes for the same.
+  `kalshi_events`: events, competitions and series rules.
+* `players`: the Sackmann mirror and ESPN days since the last run.
+
+`chain: true` makes a long backfill start another run when its 5.5-hour budget
+runs out. Nothing runs on a schedule.
 
 ## Next steps
 
