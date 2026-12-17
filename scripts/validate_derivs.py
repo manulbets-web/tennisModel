@@ -170,7 +170,7 @@ def market_probs(cal, v, base, fav, m, chunk=15000):
         sl = slice(lo, min(lo + chunk, n))
         par, sets, total, margin, first, set_a = PN.price_many(
             cal, m[sl], v.sigma0.values[sl], base[sl], v.level.values[sl].astype(np.int64),
-            v.best_of.values[sl].astype(np.int64), v.final_fmt.values[sl].astype(np.int64))
+            v.best_of.values[sl].astype(np.int64), v.final_fmt.values[sl].astype(np.int64), v.indoor.values[sl].astype(np.float64))
         f = fav[sl] == 1
         a20, a21, b21, b20 = sets[:, 8], sets[:, 9], sets[:, 6], sets[:, 2]     # sets[sA * 4 + sB]
         out[sl, 0] = first[:, :7].sum(1)
@@ -273,17 +273,18 @@ def main():
     m_raw = v.m.values
     m_cal = 1 / (1 + np.exp(-beta[lvl] * z))
     print("price beta by level", np.round(beta, 3).tolist(), flush=True)
-    args = lambda ix, m=m_raw: (m[ix], v.sigma0.values[ix], base[ix], lvl[ix], bo[ix], fmt[ix], ga[ix], gb[ix], ns[ix])  # noqa: E731
+    ind = v.indoor.values.astype(np.float64)
+    args = lambda ix, m=m_raw: (m[ix], v.sigma0.values[ix], base[ix], lvl[ix], bo[ix], fmt[ix], ga[ix], gb[ix], ns[ix], ind[ix])  # noqa: E731
     pin_file = pathlib.Path(f"models/pin_{a.tour}.json")
     saved = json.loads(pin_file.read_text()) if pin_file.exists() else {}
-    v1 = np.array(saved["v1"])
-    v2 = np.array(saved["v2"])
+    v1 = PN.pad(saved["v1"])
+    v2 = PN.pad(saved["v2"])
     if a.reuse_pin and "v3" in saved:
-        v3 = np.array(saved["v3"])
+        v3 = PN.pad(saved["v3"])
     else:
         v3, f3 = PN.fit(*args(sub, m_cal), x0=v2, maxfev=a.maxfev)
         print("v3 ", dict(zip(PN.CAL_NAMES, np.round(v3, 3).tolist())), round(f3, 5), round(time.time() - t0), "s", flush=True)
-    cals = {"iid": np.zeros(9), "v1": v1, "v2": v2, "v3": v3}
+    cals = {"iid": np.zeros(len(PN.CAL_NAMES)), "v1": v1, "v2": v2, "v3": v3}
     ms = {"iid": m_raw, "v1": m_raw, "v2": m_raw, "v3": m_cal}
     allix = np.arange(len(v))
     jl = {k: PN.loglik_many(c, *args(allix, ms[k])) for k, c in cals.items()}

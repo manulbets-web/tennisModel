@@ -145,6 +145,7 @@ def load_sackmann(tour: str) -> pd.DataFrame:
         "tourney": d.tourney_name.astype(str).values, "round": d["round"].astype(str).values,
         "oA_open": np.nan, "oB_open": np.nan, "oA_close": np.nan, "oB_close": np.nan, "vbt_id": "",
         "qual": d["round"].astype(str).str.startswith("Q").values,
+        "indoor": False,          # the Sackmann files do not say
     })
     return out
 
@@ -174,6 +175,7 @@ def load_vbt(tour: str) -> pd.DataFrame:
         "oA_close": num("cote1_cloture").values, "oB_close": num("cote2_cloture").values,
         "vbt_id": v.match_id.values,
         "qual": ((rnd <= 3) & (v.categorie != "Coupe Davis / BJK Cup")).values,
+        "indoor": v.surface.eq("dur intérieur").values,
     })
     return out
 
