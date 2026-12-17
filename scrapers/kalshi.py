@@ -9,6 +9,8 @@ only served by the /historical/... endpoints, so both tiers are read.
             excluded) -> data/raw/kalshi/series.json
   markets   every market of those series, live and historical tiers
             -> data/raw/kalshi/markets.csv.gz
+  events    every event of those series with its competition (tournament and draw)
+            -> data/raw/kalshi/events.csv.gz
   trades    every trade on each settled market in PRIORITY order (tour and Challenger
             winners first), fetched in parallel and reduced to one-minute bars (count,
             contracts, VWAP, OHLC, contracts bought by yes- and no-takers, largest
@@ -120,6 +122,28 @@ def markets(http: Http) -> pd.DataFrame:
         print(len(d), "markets;", d.groupby("series_ticker").size().to_dict(), flush=True)
         print("status:", d.status.value_counts().to_dict(), flush=True)
         (RAW / "market_sample.json").write_text(json.dumps(rows[:3], indent=1, default=str))
+    return d
+
+
+def events(http: Http) -> pd.DataFrame:
+    """Every event of the tennis series: title, sub_title and the competition (tournament
+    and draw, e.g. "Next Gen ATP Finals Men Singles"). /events serves all events,
+    historical ones included. -> data/raw/kalshi/events.csv.gz"""
+    series = json.loads((RAW / "series.json").read_text())
+    rows = []
+    for s_ in series:
+        t = s_["ticker"]
+        for e in paged(http, "/events", "events", {"series_ticker": t}, limit=200):
+            pm = e.get("product_metadata") or {}
+            rows.append({"event_ticker": e.get("event_ticker"), "series_ticker": t, "title": e.get("title"),
+                         "sub_title": e.get("sub_title"), "competition": pm.get("competition"),
+                         "competition_scope": pm.get("competition_scope"),
+                         "mutually_exclusive": e.get("mutually_exclusive"),
+                         "last_updated_ts": e.get("last_updated_ts")})
+    d = pd.DataFrame(rows).drop_duplicates("event_ticker")
+    d.to_csv(RAW / "events.csv.gz", index=False, compression="gzip")
+    print(len(d), "events;", d.competition.notna().mean().round(3), "with a competition;",
+          d.competition.nunique(), "competitions", flush=True)
     return d
 
 
@@ -315,12 +339,14 @@ def trades(http: Http, max_minutes: float, workers: int = 12, per_s: float = 15)
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["markets", "trades", "all"])
+    ap.add_argument("cmd", choices=["markets", "events", "trades", "all"])
     ap.add_argument("--max-minutes", type=float, default=330)
     a = ap.parse_args()
     http = Http(delay=0.07)
     if a.cmd in ("markets", "all"):
         markets(http)
+    if a.cmd in ("events", "all"):
+        events(http)
     if a.cmd in ("trades", "all"):
         trades(http, a.max_minutes)
 

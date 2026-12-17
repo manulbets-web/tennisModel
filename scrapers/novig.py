@@ -5,13 +5,16 @@
             read). Tennis rows are kept with all their columns, one gzipped file
             per day -> data/raw/novig/trades/<day>.csv.gz. Rows per league and day
             go to data/raw/novig/leagues.csv so other sports' names are visible too.
-  catalog   api.novig.com/v3/public (no key): tennis events and markets with names,
-            start times, strikes and outcome ids -> data/raw/novig/catalog/*.jsonl.gz.
-            Whether past (settled) events are still listed is recorded in the log.
+  catalog   api.novig.com/v3/public (no key): one pull of tennis events and markets
+            per league -> data/raw/novig/catalog/*.jsonl.gz (first pull, 16 Dec 2026).
+  snapshot  what the catalog lists now, added to catalog/events_seen.csv.gz and
+            markets_seen.csv.gz (names, start times, lines, outcome ids, Sportradar ids).
+            The catalog drops finished markets, so this is the only way to keep their
+            names and lines; coverage.json reports what share of traded markets is named.
 
 Usage (GitHub Actions):
     python scrapers/novig.py trades --start 2026-08-01
-    python scrapers/novig.py catalog
+    python scrapers/novig.py snapshot
 """
 from __future__ import annotations
 
@@ -179,73 +182,85 @@ def catalog(http: Http, start: str) -> None:
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
 
 
-def lookup(http: Http, max_minutes: float) -> None:
-    """Details of every traded market and its event, by id (the catalog's lists drop
-    finished matches, but single records may still be served). Moneylines first, then
-    the rest by traded volume. -> catalog/market_lookup.jsonl.gz, catalog/event_lookup.jsonl.gz"""
+EV_COLS = ["eventId", "description", "sport", "league", "status", "startsTs", "sr_id", "oo_id"]
+MK_COLS = ["marketId", "eventId", "description", "marketType", "strike", "status", "voids", "startsTs",
+           "outcomes", "fee"]
+
+
+def _merge(path: pathlib.Path, items: list[dict], key: str, cols: list[str], now: str) -> tuple[int, int]:
+    """Add items to a 'seen' table: first_seen kept, everything else updated. Returns (new, total)."""
     import pandas as pd
-    t0 = time.time()
+    old = pd.read_csv(path, dtype=str) if path.exists() else pd.DataFrame(columns=cols + ["first_seen", "last_seen"])
+    rows = []
+    for it in items:
+        r = {c: it.get(c) for c in cols}
+        if "sr_id" in cols:
+            r["sr_id"] = (it.get("ids") or {}).get("sr")
+            r["oo_id"] = (it.get("ids") or {}).get("oo")
+        for c in ("outcomes", "fee"):
+            if c in r and r[c] is not None:
+                r[c] = json.dumps(r[c])
+        r["last_seen"] = now
+        rows.append(r)
+    new = pd.DataFrame(rows, columns=cols + ["last_seen"]).astype(str).drop_duplicates(key, keep="last")
+    first = dict(zip(old[key], old.first_seen)) if len(old) else {}
+    new["first_seen"] = new[key].map(first).fillna(now)
+    n_new = int((~new[key].isin(old[key])).sum()) if len(old) else len(new)
+    merged = pd.concat([old[~old[key].isin(new[key])], new], ignore_index=True)
+    merged.to_csv(path, index=False, compression="gzip")
+    return n_new, len(merged)
+
+
+def snapshot(http: Http) -> None:
+    """Save every tennis event and market the public catalog lists now (open, about to
+    start or just finished) into catalog/events_seen.csv.gz and markets_seen.csv.gz.
+    Novig drops markets from the catalog once they finish, so names and lines of a
+    market are only kept if a snapshot ran while it was listed: coverage.json says
+    what share of the markets traded since the first snapshot have been captured."""
+    import pandas as pd
     out = RAW / "catalog"
     out.mkdir(parents=True, exist_ok=True)
-    tr = pd.concat(pd.read_csv(f, dtype=str, usecols=["marketId", "marketType", "side", "qty"])
-                   for f in sorted((RAW / "trades").glob("*.csv.gz")))
-    tr["qty"] = pd.to_numeric(tr.qty, errors="coerce")
-    v = tr[tr.side == "TAKER"].groupby(["marketId", "marketType"]).qty.sum().reset_index()
-    v["first"] = v.marketType.ne("MONEY")
-    v = v.sort_values(["first", "qty"], ascending=[True, False])
-
-    def seen(name, key):
-        ids = set()
-        f = out / name
-        if f.exists():
-            with gzip.open(f, "rt") as fh:
-                for line in fh:
-                    try:
-                        ids.add(json.loads(line).get(key))
-                    except ValueError:
-                        pass
-        return ids
-    done_m, done_e = seen("market_lookup.jsonl.gz", "_id"), seen("event_lookup.jsonl.gz", "_id")
-    todo = [m for m in v.marketId if m not in done_m]
-    print(len(v), "traded markets;", len(done_m), "looked up;", len(todo), "to do", flush=True)
-    events, n, fails = [], 0, 0
-    with gzip.open(out / "market_lookup.jsonl.gz", "at") as fm, gzip.open(out / "event_lookup.jsonl.gz", "at") as fe:
-        for mid in todo:
-            if (time.time() - t0) / 60 > max_minutes:
-                print("time budget reached", flush=True)
-                break
-            r = http.get(f"{API}/catalog/markets/{mid}")
-            rec = {"_id": mid, "_status": r.status_code}
-            if r.status_code == 200:
-                rec.update(r.json() if isinstance(r.json(), dict) else {"data": r.json()})
-            else:
-                fails += 1
-            fm.write(json.dumps(rec) + "\n")
-            n += 1
-            ev = rec.get("eventId") or (rec.get("market") or {}).get("eventId")
-            if ev and ev not in done_e:
-                done_e.add(ev)
-                re_ = http.get(f"{API}/catalog/events/{ev}")
-                erec = {"_id": ev, "_status": re_.status_code}
-                if re_.status_code == 200:
-                    erec.update(re_.json() if isinstance(re_.json(), dict) else {"data": re_.json()})
-                fe.write(json.dumps(erec) + "\n")
-            if n == 3:
-                print("sample:", json.dumps(rec)[:800], flush=True)
-            if n % 500 == 0:
-                print(n, "markets looked up;", fails, "not found;", (time.time() - t0) / 60, "min", flush=True)
-                fm.flush(); fe.flush()
-            if n >= 50 and fails == n:
-                print("every lookup failed: this endpoint does not serve single markets", flush=True)
-                break
-    left = len(todo) - n if not (n >= 50 and fails == n) else 0
-    (RAW / "lookup_left.txt").write_text(str(left))
-    print(n, "looked up this run;", fails, "failed;", left, "left", flush=True)
+    now_dt = dt.datetime.now(dt.timezone.utc)
+    now = now_dt.strftime("%Y-%m-%dT%H:%M:%SZ")
+    leagues = {"ATP", "WTA"}
+    lpath = RAW / "leagues.csv"
+    if lpath.exists():
+        leagues |= {r["league"] for r in csv.DictReader(open(lpath))
+                    if r["sport"] == "TENNIS" or LEAGUE_RX.search(r["league"])}
+    lo = int((now_dt - dt.timedelta(days=3)).timestamp() * 1000)
+    hi = int((now_dt + dt.timedelta(days=30)).timestamp() * 1000)
+    ev, mk = [], []
+    # the first catalog pull (16 Dec) seeds the tables
+    if not (out / "markets_seen.csv.gz").exists():
+        for f in sorted(out.glob("events_*.jsonl.gz")):
+            ev += [json.loads(x) for x in gzip.open(f, "rt")]
+        for f in sorted(out.glob("markets_*.jsonl.gz")):
+            mk += [json.loads(x) for x in gzip.open(f, "rt")]
+    for lg in sorted(leagues):
+        ev += list(_pages(http, "/catalog/events", {"league": lg, "startsAfter": lo, "startsBefore": hi}))
+        mk += list(_pages(http, "/catalog/markets", {"league": lg, "startsAfter": lo, "startsBefore": hi}))
+    ne, te = _merge(out / "events_seen.csv.gz", ev, "eventId", EV_COLS, now)
+    nm, tm = _merge(out / "markets_seen.csv.gz", mk, "marketId", MK_COLS, now)
+    # coverage of traded markets since the first snapshot
+    seen = pd.read_csv(out / "markets_seen.csv.gz", dtype=str, usecols=["marketId", "first_seen"])
+    since = seen.first_seen.min()[:10]
+    days = sorted(f for f in (RAW / "trades").glob("*.csv.gz") if f.name[:10] >= since)
+    cov = {"snapshot_at": now, "events_new": ne, "events_total": te, "markets_new": nm, "markets_total": tm,
+           "coverage_since": since}
+    if days:
+        tr = pd.concat(pd.read_csv(f, dtype=str, usecols=["marketId", "marketType"]) for f in days)
+        tr = tr.drop_duplicates("marketId")
+        tr["named"] = tr.marketId.isin(seen.marketId)
+        cov["traded_markets"] = len(tr)
+        cov["named_share"] = round(float(tr.named.mean()), 3)
+        cov["named_share_by_type"] = tr.groupby("marketType").named.mean().round(3).to_dict()
+    (out / "coverage.json").write_text(json.dumps(cov, indent=1))
+    print(json.dumps(cov), flush=True)
 
 
 def main() -> None:
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["trades", "catalog", "lookup", "all"])
+    ap.add_argument("cmd", choices=["trades", "catalog", "snapshot", "all"])
     ap.add_argument("--start", default="2026-08-01")
     ap.add_argument("--max-minutes", type=float, default=300)
     ap.add_argument("--redo", action="store_true")
@@ -255,8 +270,8 @@ def main() -> None:
         trades(http, a.start, a.max_minutes, a.redo)
     if a.cmd in ("catalog", "all"):
         catalog(http, a.start)
-    if a.cmd in ("lookup", "all"):
-        lookup(http, a.max_minutes)
+    if a.cmd in ("snapshot", "all"):
+        snapshot(http)
 
 
 if __name__ == "__main__":
