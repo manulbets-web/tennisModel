@@ -31,6 +31,24 @@
 * Fees: tour-level ATP/WTA winners are `quadratic_with_maker_fees`; Challenger, ITF and
   game totals are `quadratic` (takers only, so resting orders are free).
 
+### Quotes around the start (`scrapers/kalshi_prematch.py`)
+
+One-minute candles for the 6.5 hours before each match-winner market closed, for 44,322
+markets of 6,296 tour-level matches (and Challenger set winners): set winner, set score, total
+games, game spread, total sets, set spread and one side of the winner market.
+`data/raw/kalshi/prematch/` (67 MB). Two things found on the way:
+
+* The historical tier (markets settled before the cutoff) names candle fields `close`, `volume`,
+  `open_interest`; live markets use `close_dollars`, `volume_fp`, `open_interest_fp`. Candles
+  of historical-tier markets fetched before 15:01 UTC on 17 Dec 2026 were read with the live
+  names and saved empty; `kalshi_candles` now fetches those again.
+* A market's `close_time` is when Kalshi closed it, not when the set or match ended (a set-1
+  market can close minutes before the match does), and `occurrence_datetime` is missing or
+  wrong for many markets. Neither is used for timing.
+* Set-winner markets were fetched one side per set, the side with more volume. Volume follows
+  the eventual winner, so averages over those rows are biased until they are turned to a
+  result-independent side (the comparison does this).
+
 ## Novig
 
 * Trade files: `data.novig.com/reporting/trade-data/<day>/trades.csv`, from 3 Aug 2026.
@@ -71,6 +89,9 @@
   with `vainqueur_id` 99.9% of the time under that rule, 60-69% without it). `tennis/data.py`
   orients completed matches by who won and unfinished ones by the month's convention. From
   2026 joueur1 is also the winner more often than not (60-69%), so player order is not random.
+  **Times are UTC+3 all year** (no daylight saving): Kalshi's match-winner markets close a
+  median 115 minutes after the Valuebetennis time minus three hours, and their quotes start
+  moving at that minute. `scripts/compare_kalshi.py` uses start = time - 180 minutes.
   Coverage from 2 June to 15 Dec 2026, by category:
 
   | Category | Matches | Has score | Has Pinnacle close |

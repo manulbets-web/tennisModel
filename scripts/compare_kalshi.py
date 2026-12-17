@@ -98,7 +98,7 @@ def link_matches(m, vals):
             if best is not None:
                 a_is_n1 = key_name(v.nameA.values[best]) == k1
                 out.append({"mk": r.mk, "tour": tour, "vi": best, "nameA_k": r.n1 if a_is_n1 else r.n2,
-                            "end": r.end, "vbt_t": v.t.values[best]})
+                            "name_first": min(r.n1, r.n2, key=D.norm_name), "end": r.end, "vbt_t": v.t.values[best]})
     return km, pd.DataFrame(out)
 
 
@@ -197,7 +197,8 @@ def main():
     w = w[(gap > 35) & (gap < 420)]
     stable = (w.mA - w.mA20).abs() <= 0.03
     w = w[stable]
-    # calibration of the Kalshi winner mid
+    # calibration of the Kalshi winner mid (one slope through the origin, so it does not depend
+    # on which player is called A)
     z = np.log(w.mA / (1 - w.mA)).values
     b = 1.0
     for _ in range(40):
@@ -244,7 +245,18 @@ def main():
             pm[i] = sets[2, 0] if is_a else sets[0, 2]
     x["p_model"] = pm
     x["y"] = (x.result == "yes").astype(float)
-    x = x[x.p_model.notna()]
+    x = x[x.p_model.notna()].copy()
+    # Only one side of each set-winner market was fetched, the one with more volume, and volume
+    # follows the eventual winner. Turn those rows to the player whose name sorts first, which
+    # does not depend on the result. (A yes on one side is a no on the other at one minus the
+    # price, so log loss and the trades are the same either way; averages and slopes are not.)
+    fl = (x.kind == "set_winner") & np.array([key_name(p_) != key_name(n_) for p_, n_ in zip(x.player, x.name_first)])
+    x.loc[fl, ["bid", "ask"]] = np.column_stack([1 - x.ask[fl].values, 1 - x.bid[fl].values])
+    x.loc[fl, "mid"] = 1 - x.mid[fl]
+    x.loc[fl, "p_model"] = 1 - x.p_model[fl]
+    x.loc[fl, "y"] = 1 - x.y[fl]
+    x.loc[fl, "player"] = x.name_first[fl]
+    x["challenger"] = x.ticker.str.contains("CHALLENGER")
     pathlib.Path("data/derived").mkdir(parents=True, exist_ok=True)
     x[["ticker", "mk", "tour", "kind", "player", "setno", "score", "line", "bid", "ask", "mid", "spread", "quoted", "vol_before",
        "mA", "mA_cal", "p_model", "y", "closed", "start"]].to_csv("data/derived/kalshi_derivs.csv.gz", index=False)
@@ -288,7 +300,8 @@ def main():
               "winner_ll_cal": ll_cal, "timing": timing, "markets_priced": int(len(x)), "markets_quoted": int(len(xq)),
               "date_range": [str(x.closed.min())[:10], str(x.closed.max())[:10]], "blocks": []}
     for label, df in [("all", xq)] + [(k, xq[xq.kind == k]) for k in ("set_winner", "set_score", "total_games", "game_spread", "total_sets", "set_spread")] \
-            + [("men", xq[xq.tour == "atp"]), ("women", xq[xq.tour == "wta"]), ("spread <= 0.04", xq[xq.spread <= 0.04])]:
+            + [("men", xq[xq.tour == "atp"]), ("women", xq[xq.tour == "wta"]), ("Challenger set winner", xq[xq.challenger]),
+               ("spread <= 0.04", xq[xq.spread <= 0.04]), ("since October", xq[xq.closed.astype(str) >= "2026-10-01"])]:
         bl = block(df, label)
         if bl:
             report["blocks"].append(bl)
@@ -306,10 +319,11 @@ def main():
          f"({b:.3f}; winner log loss {ll_raw:.4f} raw, {ll_cal:.4f} calibrated).", "",
          "Disagreement slope: in a logistic regression of the result on the Kalshi mid and on (model minus mid), both in logits, the weight on "
          "the model's disagreement. 0 means the model adds nothing to the Kalshi price; 1 means the model's price should replace it.", "",
-         "| Markets | Count | Matches | Mean spread | Log loss Kalshi mid | Log loss model | Model gain (95% CI) | Disagreement slope (95% CI) |",
-         "|---|---:|---:|---:|---:|---:|---:|---:|"]
+         "| Markets | Count | Matches | Mean spread | Yes happened | Kalshi mid | Model | Log loss Kalshi mid | Log loss model | Model gain (95% CI) | Disagreement slope (95% CI) |",
+         "|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|"]
     for bl in report["blocks"]:
-        L.append(f"| {bl['label']} | {bl['markets']:,} | {bl['matches']:,} | {bl['mean_spread']:.3f} | {bl['ll_mid']:.4f} | {bl['ll_model']:.4f} | "
+        L.append(f"| {bl['label']} | {bl['markets']:,} | {bl['matches']:,} | {bl['mean_spread']:.3f} | {bl['yes_rate']:.3f} | {bl['mid_mean']:.3f} | "
+                 f"{bl['model_mean']:.3f} | {bl['ll_mid']:.4f} | {bl['ll_model']:.4f} | "
                  f"{bl['ll_gain']:+.4f} ({bl['ll_gain_ci'][0]:+.4f} to {bl['ll_gain_ci'][1]:+.4f}) | "
                  f"{bl['disagreement_slope']:.2f} ({bl['disagreement_slope_ci'][0]:.2f} to {bl['disagreement_slope_ci'][1]:.2f}) |")
     L += ["", "## Taking the quote when the model sees an edge after the fee", "",

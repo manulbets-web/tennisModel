@@ -16,6 +16,7 @@ commits to `data/raw/`. No API keys. Details and caveats: `docs/DATA_SOURCES.md`
 | Kalshi | 108,843 events with their competition (tournament and draw); series rules (retirement, no-start) and fee types | `events.csv.gz`, `series_detail.json` |
 | Kalshi | every trade on settled markets as one-minute bars: count, contracts, VWAP, OHLC, contracts bought by yes-takers, largest trade (backfill running: tour and Challenger winners first, then ITF, then set/game markets) | `bars_1m/*.parquet`, `trades_done.csv` |
 | Kalshi | quotes: hourly yes bid/ask over each market's life, one-minute bid/ask for its last 6 hours (tour and Challenger winners; backfill running) | `candles_1h/`, `candles_1m_last/` |
+| Kalshi | one-minute quotes for the 6.5 hours up to the end of each match, for tour-level set, game and set-score markets and their match-winner market (44,322 markets, 6,296 matches, 2026) | `data/raw/kalshi/prematch/` |
 | Novig | every tennis trade since 3 Aug 2026 (taker and maker rows) | `data/raw/novig/trades/<day>.csv.gz` |
 | Novig | catalog snapshots: names, start times, lines, outcome ids and Sportradar ids of the markets open at each run | `data/raw/novig/catalog/*_seen.csv.gz`, `coverage.json` |
 | Jeff Sackmann's data (public mirror) | player bios, rankings, matches with serve/return stats to June 2026 (tour, Challenger, ITF); CC BY-NC-SA 4.0 | `data/raw/players/` |
@@ -59,13 +60,24 @@ python scripts/validate_derivs.py atp    # pinning fit and out-of-sample check -
 python -m pytest tests
 ```
 
-First results (2025 on, 78k matches priced off the Pinnacle close): the fitted model beats
-independent points clearly and player style adds to men's totals, but it still makes matches
-slightly too long, most of all for heavy favourites. Not yet compared with Kalshi or Novig
-prices.
+```
+python scripts/fit_indoor.py atp         # indoor-hard term -> models/pin_atp.json (v4)
+python scripts/compare_kalshi.py         # model against Kalshi's pre-match quotes -> reports/kalshi_derivs.md
+```
+
+Where it stands (17 Dec 2026):
+
+* Against results (2025 on, 78k matches priced off the Pinnacle close): after two fixes
+  (set-to-set carry-over, and a calibration of the price itself) the model's set and game
+  probabilities are calibrated to within a point or two in most markets.
+* Against Kalshi (4,180 tour-level matches, 17,756 quoted set and game markets, 2026): the
+  model reproduces Kalshi's prices to within the bid-ask spread, Kalshi's are slightly better,
+  and taking quotes on the model's disagreements lost about 5%. No edge to bet yet.
+* Novig cannot be tested until its catalog snapshots accumulate.
 
 ## Next steps
 
-1. Fix the remaining misfit in the spread around the price (docs/MODEL.md, section 7).
-2. Join Kalshi and Novig derivative markets to matches and compare prices with the model.
-3. Retirement rules, best of five, tournament speed.
+1. The maker side on Kalshi (posting is free on these markets), from the trade data.
+2. Novig set and game markets, once a week or two of catalog snapshots exists.
+3. Challenger and ITF derivative markets as they build up (Kalshi listed them from 24 Nov).
+4. The tour-level residual (too few games), retirement rules, best of five, tournament speed.

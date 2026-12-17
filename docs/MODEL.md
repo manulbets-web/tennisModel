@@ -199,3 +199,82 @@ when no match has statistics, as before it.
 
 **The filter's own match-winner price loses to Pinnacle**, as expected: log loss 0.575 against
 0.549 (men) and 0.553 against 0.533 (women) in the live period.
+
+**v4: indoor hard courts.** One more term on `sigma` for matches Valuebetennis marks as indoor
+hard, fitted on 2021-2024 with everything else held: +0.076 (men), +0.147 (women). On
+2025-on indoor matches the log likelihood per match improves by +0.0024 (se 0.0008) for
+men and +0.0007 (se 0.0010) for women (`scripts/fit_indoor.py`).
+
+## 8. Against Kalshi's pre-match quotes (17 Dec 2026)
+
+`scripts/compare_kalshi.py`, full tables in `reports/kalshi_derivs.md`, rows in
+`data/derived/kalshi_derivs.csv.gz`.
+
+Setup. For every tour-level match (plus Challenger set winners, which Kalshi started listing on
+24 November) the standing yes bid and ask of each derivative market and of the match-winner
+market are read 20 minutes before the start. The winner mid, with one calibration slope
+(1.024), is the model's input; the derivatives are priced with v4, which was fitted on
+Pinnacle data from 2021-2024 and has seen nothing from Kalshi. Results are Kalshi's own
+settlements. 4,593 matches had a two-sided winner quote that had not moved more than 3 cents in
+the previous 20 minutes; 17,756 of their derivative markets had a two-sided quote no wider than
+10 cents (2026-02-19 to 2026-12-16, nine tenths of them from June on). Best of three only.
+
+| Markets | Count | Yes happened | Kalshi mid | Model | Log loss Kalshi | Log loss model | Disagreement slope (95% CI) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| All | 17,756 | 0.427 | 0.423 | 0.422 | 0.5876 | 0.5888 | 0.18 (-0.13 to 0.47) |
+| Set winner (sets 1 and 2) | 6,467 | 0.518 | 0.513 | 0.514 | 0.6301 | 0.6300 | 0.62 (-0.05 to 1.19) |
+| Set score | 5,262 | 0.252 | 0.249 | 0.251 | 0.5144 | 0.5152 | 0.15 (-0.43 to 0.82) |
+| Total games | 3,714 | 0.528 | 0.523 | 0.504 | 0.5964 | 0.5997 | 0.30 (-0.18 to 0.75) |
+| Game spread | 2,313 | 0.412 | 0.408 | 0.423 | 0.6210 | 0.6238 | -0.13 (-0.78 to 0.60) |
+| Men | 12,774 | 0.404 | 0.399 | 0.399 | 0.5847 | 0.5863 | 0.12 (-0.29 to 0.54) |
+| Women | 4,982 | 0.486 | 0.486 | 0.482 | 0.5950 | 0.5953 | 0.37 (-0.26 to 0.97) |
+| Challenger set winner | 616 | 0.502 | 0.495 | 0.495 | 0.6105 | 0.6092 | 1.29 (-0.99 to 3.77) |
+
+Disagreement slope: in a logistic regression of the result on the Kalshi mid and on (model minus
+mid), in logits, the weight on the model's disagreement. 0: the model adds nothing to Kalshi's
+price. 1: the model's price should replace it.
+
+Taking the quote whenever the model saw an edge after the taker fee (one contract a market;
+buy yes at the ask or no at one minus the bid; fee 0.07 p (1 - p) rounded up to the cent):
+
+| Markets | Edge needed | Bets | Return on cost (95% CI, matches resampled) |
+|---|---:|---:|---:|
+| All | 0.00 | 2,766 | -4.8% (-9.1 to -0.8) |
+| All | 0.02 | 938 | -5.9% (-13.0 to +1.8) |
+| All | 0.05 | 245 | -7.2% (-21.0 to +6.6) |
+| Set winner | 0.00 | 351 | +1.9% (-5.2 to +7.8) |
+| Set score | 0.00 | 560 | +0.5% (-5.6 to +6.9) |
+| Total games | 0.00 | 1,314 | -6.0% (-11.9 to +0.0) |
+| Game spread | 0.00 | 541 | -15.0% (-23.2 to -6.5) |
+| Men | 0.00 | 2,132 | -6.8% (-12.3 to -1.9) |
+| Women | 0.00 | 634 | +1.1% (-6.7 to +8.9) |
+
+What this says:
+
+* **Kalshi's tour-level derivative prices are well calibrated** and slightly better than the
+  model's (log loss 0.5876 against 0.5888; difference 0.0013, 95% CI 0.0001 to 0.0024).
+* **The model's disagreement with Kalshi carries little information** (slope 0.18), and acting
+  on it as a taker lost about the fee plus half the spread. There is no edge here to bet.
+* **The model and the market are close**: mean absolute gap 1.3 to 2.9 cents by market type,
+  correlation 0.98 to 0.995. A model fitted only on Pinnacle prices and scores reproduces
+  Kalshi's set and game prices to within the bid-ask spread (mean 3.3 cents).
+* **Where they differ, the model is the one that is off.** On these matches it has too few
+  games (0.504 against 0.528 happened on total-games markets, Kalshi 0.523) and margins
+  slightly too wide (0.423 against 0.412 on game spreads, Kalshi 0.408). That is the same
+  tour-level residual as in section 7 (live period: 23.88 games played, 23.60 modelled).
+
+Limits of this test: quote sizes are not in the data; only the taker side is tested (posting is
+free on these series, and a maker's result depends on who fills the order, which needs the
+trade data); Challenger and ITF derivative markets are too new to say anything; Novig cannot
+be tested yet (below).
+
+## 9. What has not been done
+
+* **Novig.** Its trade files carry no names or lines, and its catalog lists only open markets,
+  so past set and game markets cannot be identified. The first catalog snapshot is from
+  17 December 2026; a comparison becomes possible as snapshots and the next days' trade files
+  accumulate (each manual `novig` run adds both).
+* The maker side on Kalshi, from the trade data.
+* The tour-level residual: too few games, margins too wide. Candidates: a carry-over and a
+  spread per level rather than shared; a tournament-speed term.
+* Best-of-five, retirements, and Kalshi/Novig settlement rules for unfinished matches.
