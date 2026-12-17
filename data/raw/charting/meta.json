@@ -1,0 +1,16 @@
+{
+ "repo": "JeffSackmann/tennis_MatchChartingProject",
+ "head": "4d704ceefc1348940b5daaab15d8c424ee21d984 2026-12-09T10:14:51+01:00",
+ "fetched_at": "2026-12-17T12:38:57+00:00",
+ "license": "CC BY-NC-SA 4.0 (Tennis Abstract Match Charting Project): attribution, non-commercial",
+ "m": {
+  "matches": 8014,
+  "last": "2026-11-29",
+  "since_2026_06": 231
+ },
+ "w": {
+  "matches": 4425,
+  "last": "2026-11-29",
+  "since_2026_06": 208
+ }
+}
