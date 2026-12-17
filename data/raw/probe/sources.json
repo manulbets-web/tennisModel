@@ -1,0 +1,122 @@
+[
+ {
+  "name": "sofascore schedule",
+  "url": "https://api.sofascore.com/api/v1/sport/tennis/scheduled-events/2026-12-10",
+  "code": 403,
+  "bytes": 80,
+  "type": "",
+  "snippet": "403 at https://api.sofascore.com/api/v1/sport/tennis/scheduled-events/2026-12-10"
+ },
+ {
+  "name": "sofascore schedule (www)",
+  "url": "https://www.sofascore.com/api/v1/sport/tennis/scheduled-events/2026-12-10",
+  "code": 403,
+  "bytes": 80,
+  "type": "",
+  "snippet": "403 at https://www.sofascore.com/api/v1/sport/tennis/scheduled-events/2026-12-10"
+ },
+ {
+  "name": "espn summary",
+  "url": "https://site.api.espn.com/apis/site/v2/sports/tennis/atp/summary?event=187758",
+  "code": 400,
+  "bytes": 206,
+  "type": "application/json;charset=UTF-8",
+  "snippet": "{\"code\":400,\"message\":\"Error invoking GET: http://sports.core.api.espn.pvt/v2/sports/tennis/leagues/atp/events/187758/competitions/187758/status, status=400, duration=10 ms, message=null, cache=CACHE_MISS\"}"
+ },
+ {
+  "name": "espn core competition",
+  "url": "https://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/865-2026/competitions/187758",
+  "code": 200,
+  "bytes": 3562,
+  "type": "application/json;charset=utf-8",
+  "snippet": "{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/865-2026/competitions/187758?lang=en&region=us\",\"id\":\"187758\",\"guid\":\"79616c49-19d3-362c-a166-492d25e616b5\",\"uid\":\"s:850~l:851~e:865-2026~c:187758\",\"date\":\"2026-12-09T13:10Z\",\"type\":{\"id\":\"1\",\"text\":\"Men's Singles\",\"slug\":\"mens-singles\",\"type\":\"singles\"},\"timeValid\":true,\"neutralSite\":false,\"previewAvailable\":false,\"recapAvailable\":false,\"conversationAvailable\":true,\"commentaryAvailable\":false,\"pickcenterAvailable\":true,\"summaryAvailable\":true,\"liveAvailable\":false,\"ticketsAvailable\":false,\"onWatchESPN\":false,\"recent\":false,\"bracketAvailable\":true,\"highlightsAvailable\":false,\"marquee\":false,\"gameSource\":{\"id\":\"0\",\"description\":\"none\",\"state\":\"none\"},\"linescoreSource\":{\"id\":\"0\",\"description\":\"none\",\"state\":\"none\"},\"statsSource\":{\"id\":\"0\",\"description\":\"none\",\"state\":\"none\"},\"venue\":{\"address\":{\"summary\":\"Reggio Calabria, Italy\"},\"indoor\":false},\"competitors\":[{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/865-2026/competitions/187758/competitors/15473?lang=en&region=us\",\"id\":\"15473\",\"uid\":\"s:850~l:851~a:15473\",\"type\":\"athlete\",\"order\":1,\"name\":\"Moise Kouame\",\"winner\":true,\"athlete\":{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/tennis/athletes/15473?lang=en&region=us\"},\"linescores\":{\"$ref\":\"http://sports.core.api.espn.com/v2/sports/tennis/leagues/atp/events/865-2026/competitions/187758/competitors/15473/linescores?lang=en&region=us\"},\"tournamentSeed\":2},{\"$ref\":\"http:"
+ },
+ {
+  "name": "itf calendar",
+  "url": "https://www.itftennis.com/tennis/api/TournamentApi/GetCalendar?circuitCode=MT&searchString=&skip=0&take=5&nationCodes=&zoneCodes=&dateFrom=2026-12-01&dateTo=2026-12-31&indoorOutdoor=&categories=&isOrderAscending=true&orderField=startDate&surfaceCodes=",
+  "code": 200,
+  "bytes": 212,
+  "type": "text/html",
+  "snippet": "<html>\r\n<head>\r\n<META NAME=\"robots\" CONTENT=\"noindex,nofollow\">\r\n<script src=\"/_Incapsula_Resource?SWJIYLWA=5074a744e2e3d891814e9a2dace20bd4,719d34d31c8e3a6e6fffd425f7e032f3\">\r\n</script>\r\n<body>\r\n</body></html>\r\n"
+ },
+ {
+  "name": "wta tournaments",
+  "url": "https://api.wtatennis.com/tennis/tournaments/?page=0&pageSize=5&from=2026-11-01&to=2026-12-31",
+  "code": 401,
+  "bytes": 1223,
+  "type": "text/html",
+  "snippet": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Access Denied</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            height: 100vh;\n            margin: 0;\n            background-color: #f2f2f2;\n            color: #333;\n        }\n\n        .error-container {\n            text-align: center;\n            padding: 20px;\n            border: 1px solid #ccc;\n            background-color: #fff;\n            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n        }\n\n        .error-message {\n            font-size: 1.8em;\n            margin-bottom: 10px;\n            color: #e53935;\n            font-weight: bold;\n        }\n\n        .error-placeholder {\n            font-size: 1.2em;\n            font-style: italic;\n            color: #888;\n        }\n    </style>\n</head>\n<body>\n<div class=\"error-container\">\n    <div class=\"error-message\">Your IP address is currently unable to access this resource</div>\n    <div class=\"error-placeholder\">[Error Code: FwM-RG-abusedb]</div>\n</div>\n</body>\n</html>\n"
+ },
+ {
+  "name": "wta rankings",
+  "url": "https://api.wtatennis.com/tennis/players/ranked?page=0&pageSize=5&type=rankSingles&sort=asc",
+  "code": 401,
+  "bytes": 1223,
+  "type": "text/html",
+  "snippet": "<!DOCTYPE html>\n<html lang=\"en\">\n<head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n    <title>Access Denied</title>\n    <style>\n        body {\n            font-family: Arial, sans-serif;\n            display: flex;\n            align-items: center;\n            justify-content: center;\n            height: 100vh;\n            margin: 0;\n            background-color: #f2f2f2;\n            color: #333;\n        }\n\n        .error-container {\n            text-align: center;\n            padding: 20px;\n            border: 1px solid #ccc;\n            background-color: #fff;\n            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);\n        }\n\n        .error-message {\n            font-size: 1.8em;\n            margin-bottom: 10px;\n            color: #e53935;\n            font-weight: bold;\n        }\n\n        .error-placeholder {\n            font-size: 1.2em;\n            font-style: italic;\n            color: #888;\n        }\n    </style>\n</head>\n<body>\n<div class=\"error-container\">\n    <div class=\"error-message\">Your IP address is currently unable to access this resource</div>\n    <div class=\"error-placeholder\">[Error Code: FwM-RG-abusedb]</div>\n</div>\n</body>\n</html>\n"
+ },
+ {
+  "name": "atp results archive",
+  "url": "https://www.atptour.com/en/scores/results-archive?year=2026",
+  "code": 403,
+  "bytes": 66,
+  "type": "",
+  "snippet": "403 at https://www.atptour.com/en/scores/results-archive?year=2026"
+ },
+ {
+  "name": "atp challenger rankings",
+  "url": "https://www.atptour.com/en/rankings/singles?rankRange=1-100",
+  "code": 403,
+  "bytes": 66,
+  "type": "",
+  "snippet": "403 at https://www.atptour.com/en/rankings/singles?rankRange=1-100"
+ },
+ {
+  "name": "tennis abstract player",
+  "url": "https://www.tennisabstract.com/jsmatches/JannikSinner.js",
+  "code": 200,
+  "bytes": 12523,
+  "type": "text/javascript",
+  "snippet": "\n    var fullname = 'Jannik Sinner';\n    var lastname = 'Sinner';\n    var currentrank=763;\n    var peakrank=754;\n    var peakfirst=20181105;\n    var peaklast=20181105;\n    var dob=20010816;\n    \n    var hand='U';\n    var backhand='';\n    var country='ITA';\n    var shortlist=34;\n    var careerjs=0;\n    var active=1;\n    var lastdate=0;\n    var twitter='';\n    var current_dubs=752;\n    var peak_dubs=743;\n    var peakfirst_dubs=20181022;\n    var liverank=\"\";\n    var chartagg=0;\n    var photog='';\n    var photog_credit='';\n    var photog_link='';\n    var itf_id='';\n    var atp_id='';\n    var dc_id='';\n    var wiki_id='';\n    var ychoices=[\"Time Span\", \"Last 52\", \"Career\", \"2018\"];\nvar tchoices=[\"Event\", \"All\", \"Andria CH\", \"Biella CH\", \"Como CH\", \"Genova CH\", \"Milan CH\", \"Ortisei CH\"];\nvar cchoices=[\"vs Country\", \"All\", \"ARG\", \"AUT\", \"BLR\", \"BRA\", \"ESP\", \"FRA\", \"GER\", \"IND\", \"ITA\", \"NED\", \"PER\", \"POL\", \"RUS\", \"SVK\", \"TUN\", \"UKR\"];\nvar rchoices=[\"as Rank\", \"All\"];\nvar ochoices=[\"Yaraslau Shyla\", \"Timur Kiuamov\", \"Skander Mansouri\", \"Samuel Bensoussan\", \"Rudolf Molleker\", \"Peter Heller\", \"Pawel Cias\", \"Oscar Jose Gutierrez\", \"Maxime Tabatruong\", \"Mateo Nicolas Martinez\", \"Luca Giacomini\", \"Lorenzo Frigerio\", \"Juan Pablo Varillas Patino Samudio\", \"Juan Pablo Ficovich\", \"Joy Vigani\", \"Jordi Samper Montana\", \"Johan Sebastien Tatlot\", \"Jacopo Stefanini\", \"Illya Marchenko\", \"Guy Den Heijer\", \"Giovanni Fonio\", \"Gianluca Acquaroli\", \"Giacomo Dambrosi\", \"Filippo Moroni\", \"Federico Iannacco"
+ },
+ {
+  "name": "tennisexplorer results",
+  "url": "https://www.tennisexplorer.com/results/?type=atp-single&year=2026&month=12&day=10",
+  "code": 200,
+  "bytes": 620041,
+  "type": "text/html; charset=UTF-8",
+  "snippet": "<!DOCTYPE html>\n<html lang=\"en\">\n    <head>\n        <meta charset=\"utf-8\">\n        <script>var __fouc={\"darkIsDefault\":false,\"bgDark\":\"#010a0f\",\"bgLight\":\"#eeeeee\"};var e,t,o;e=localStorage.getItem(\"theme\"),t=window.matchMedia?.(\"(prefers-color-scheme: dark)\").matches,o=\"dark\"===e||!e&&(__fouc.darkIsDefault||t),document.documentElement.style.backgroundColor=o?__fouc.bgDark:__fouc.bgLight,o&&document.documentElement.classList.add(\"theme--dark\"),document.addEventListener(\"DOMContentLoaded\",()=>{document.documentElement.style.backgroundColor=\"\"});</script>\n        <title>Tennis Live Scores, Tennis Results - ATP, WTA | Flashscore.com</title>\n        <script defer src=\"https://cdn.cookielaw.org/scripttemplates/otSDKStub.js\"\n            type=\"text/javascript\"\n            charset=\"UTF-8\"\n            data-domain-script=\"23d76a88-8ebd-439c-a0dd-6da91b895891\"\n            onerror=\"window.oneTrustFailed=true;document.dispatchEvent(new Event('oneTrustFailed'))\" data-document-language=\"true\"\n        >\n        </script>\n<link rel=\"preconnect\" href=\"https://2.ds.lsapp.eu/pq_graphql\" crossorigin>\n<link rel=\"preconnect\" href=\"https://2.flashscore.ninja\" crossorigin>\n<link rel=\"preconnect\" href=\"https://www.googletagmanager.com\" crossorigin>\n<link rel=\"preload\" href=\"https://static.flashscore.com/res/font/LivesportFinderLatin-Regular_Static.woff2\" as=\"font\" type=\"font/woff2\" crossorigin>\n<link rel=\"preload\" href=\"https://static.flashscore.com/res/font/LivesportFinderLatin-Bold_Static.woff2\" as="
+ },
+ {
+  "name": "oddsportal tennis",
+  "url": "https://www.oddsportal.com/tennis/results/",
+  "code": 200,
+  "bytes": 512930,
+  "type": "text/html; charset=utf-8",
+  "snippet": "<!DOCTYPE html><html lang=\"en\" class=\"opensans_aaadb7a3-module__b9fGUa__variable montserrat_5d237d23-module__hkFSxG__variable\"><head><meta charSet=\"utf-8\"/><meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/2iqqi1mqujsah.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/1oxgepjh07hwt.css\" data-precedence=\"next\"/><link rel=\"stylesheet\" href=\"/_next/static/chunks/099lui2mnnxyi.css\" data-precedence=\"next\"/><link rel=\"preload\" as=\"script\" fetchPriority=\"low\" href=\"/_next/static/chunks/1ih9z_l56apxx.js\"/><script src=\"/_next/static/chunks/0_sa0502a_zms.js\" async=\"\"></script><script src=\"/_next/static/chunks/1ct0ew77awxnx.js\" async=\"\"></script><script src=\"/_next/static/chunks/4327jc6s0-4ib.js\" async=\"\"></script><script src=\"/_next/static/chunks/turbopack-1fs28hlf5rdu-.js\" async=\"\"></script><script src=\"/_next/static/chunks/1czk5und2ee0h.js\" async=\"\"></script><script src=\"/_next/static/chunks/3vlhtuz11yset.js\" async=\"\"></script><script src=\"/_next/static/chunks/088k0jvueyndk.js\" async=\"\"></script><script src=\"/_next/static/chunks/1zjv4eox3l1nm.js\" async=\"\"></script><script src=\"/_next/static/chunks/1ey7evoyz2osn.js\" async=\"\"></script><script src=\"/_next/static/chunks/3j03y4ww0d5_8.js\" async=\"\"></script><script src=\"/_next/static/chunks/2_s1s617bw7r6.js\" async=\"\"></script><script src=\"/_next/static/chunks/2kr1khhs9zh-w.js\" async=\"\"></script><script src=\"/_next/static/chunks/1emz9mq3jem1q."
+ },
+ {
+  "name": "kalshi events",
+  "url": "https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXATPMATCH&limit=3",
+  "code": 200,
+  "bytes": 1467,
+  "type": "application/json",
+  "snippet": "{\"cursor\":\"CgYIgMD32AYSGEtYQVRQTUFUQ0gtMjZERUMxMkxBTlNBSw\",\"events\":[{\"category\":\"Sports\",\"collateral_return_type\":\"MECNET\",\"event_ticker\":\"KXATPMATCH-26DEC13LANBLA\",\"exchange_index\":3,\"last_updated_ts\":\"2026-12-13T16:12:12.075247Z\",\"mutually_exclusive\":true,\"product_metadata\":{\"competition\":\"Next Gen ATP Finals Men Singles\",\"competition_scope\":\"Game\"},\"series_ticker\":\"KXATPMATCH\",\"settlement_sources\":[{\"name\":\"ATP\",\"url\":\"https://www.atptour.com/\"}],\"sub_title\":\"Landaluce vs Blanch (Dec 13)\",\"title\":\"Landaluce vs Blanch\"},{\"category\":\"Sports\",\"collateral_return_type\":\"MECNET\",\"event_ticker\":\"KXATPMATCH-26DEC12KUMBLA\",\"exchange_index\":3,\"last_updated_ts\":\"2026-12-12T21:42:03.382457Z\",\"mutually_exclusive\":true,\"product_metadata\":{\"competition\":\"Next Gen ATP Finals Men Singles\",\"competition_scope\":\"Game\"},\"series_ticker\":\"KXATPMATCH\",\"settlement_sources\":[{\"name\":\"ATP\",\"url\":\"https://www.atptour.com/\"}],\"sub_title\":\"Kumstat vs Blanch (Dec 12)\",\"title\":\"Kumstat vs Blanch\"},{\"category\":\"Sports\",\"collateral_return_type\":\"MECNET\",\"event_ticker\":\"KXATPMATCH-26DEC12LANSAK\",\"exchange_index\":3,\"last_updated_ts\":\"2026-12-12T18:12:09.354941Z\",\"mutually_exclusive\":true,\"product_metadata\":{\"competition\":\"Next Gen ATP Finals Men Singles\",\"competition_scope\":\"Game\"},\"series_ticker\":\"KXATPMATCH\",\"settlement_sources\":[{\"name\":\"ATP\",\"url\":\"https://www.atptour.com/\"}],\"sub_title\":\"Landaluce vs Sakamoto (Dec 12)\",\"title\":\"Landaluce vs Sakamoto\"}],\"milestones\":[]}\n"
+ },
+ {
+  "name": "kalshi series",
+  "url": "https://api.elections.kalshi.com/trade-api/v2/series/KXATPMATCH",
+  "code": 200,
+  "bytes": 2084,
+  "type": "application/json",
+  "snippet": "{\"series\":{\"additional_prohibitions\":[\"Current players, coaches, and staff of the league, association, or organization(s) governing the event. For college leagues/associations specifically, or where otherwise appropriate (as identified by the Exchange), this applies to current players/coaches/staff of the specific sport in <event> rather than the league/association as a whole (e.g., if the Division I Gonzaga Men\u2019s Basketball Team is playing in <event>, this prohibition will restrict trades by current players/coaches/staff on NCAA Basketball, rather than all current players/coaches/staff in any NCAA sport).\",\"Paid employees of the league and league participants\",\"Owners of teams and the league\",\"and household members and immediate family of all above\",\"Persons who are employed by any of the Source Agencies are not permitted to trade on the Contract.\",\"Persons who hold any material, non-public information on the Underlying are not permitted to trade on the Contract.\"],\"categories\":[\"Sports\"],\"category\":\"Sports\",\"contract_terms_url\":\"https://assets.kalshi.com/contract_terms/TENNISMATCHWINNER.pdf\",\"contract_url\":\"https://assets.kalshi.com/regulatory/product-certifications/TENNISMATCHWINNER.pdf\",\"exchange_index\":3,\"fee_multiplier\":1,\"fee_type\":\"quadratic_with_maker_fees\",\"frequency\":\"custom\",\"last_updated_ts\":\"2026-12-16T13:38:52.897075Z\",\"product_metadata\":{\"important_info\":{\"id\":\"KXATPMATCH-2026-04-09\",\"markdown\":\"**Important information**: If the match does not start (signaled "
+ },
+ {
+  "name": "kalshi itf events",
+  "url": "https://api.elections.kalshi.com/trade-api/v2/events?series_ticker=KXITFMATCH&limit=2",
+  "code": 200,
+  "bytes": 963,
+  "type": "application/json",
+  "snippet": "{\"cursor\":\"CgYIsMOS2QYSGEtYSVRGTUFUQ0gtMjZERUMxN1ZBTkJSTw\",\"events\":[{\"category\":\"Sports\",\"collateral_return_type\":\"MECNET\",\"event_ticker\":\"KXITFMATCH-26DEC17JONJOV\",\"exchange_index\":3,\"last_updated_ts\":\"2026-12-17T06:56:16.011754Z\",\"mutually_exclusive\":true,\"product_metadata\":{\"competition\":\"ITF\",\"competition_scope\":\"Game\"},\"series_ticker\":\"KXITFMATCH\",\"settlement_sources\":[{\"name\":\"ITF\",\"url\":\"https://www.itftennis.com/en/\"}],\"sub_title\":\"Jones vs Jovanovski (Dec 17)\",\"title\":\"Jones vs Jovanovski\"},{\"category\":\"Sports\",\"collateral_return_type\":\"MECNET\",\"event_ticker\":\"KXITFMATCH-26DEC17VANBRO\",\"exchange_index\":3,\"last_updated_ts\":\"2026-12-17T06:56:16.028271Z\",\"mutually_exclusive\":true,\"product_metadata\":{\"competition\":\"ITF\",\"competition_scope\":\"Game\"},\"series_ticker\":\"KXITFMATCH\",\"settlement_sources\":[{\"name\":\"ITF\",\"url\":\"https://www.itftennis.com/en/\"}],\"sub_title\":\"Van Sambeek vs Brown (Dec 17)\",\"title\":\"Van Sambeek vs Brown\"}],\"milestones\":[]}\n"
+ }
+]
