@@ -203,7 +203,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2]
+        shard: [0, 1, 2, 3, 4, 5]
     concurrency: {group: "collect-kalshi-prematch-${{ matrix.shard }}", cancel-in-progress: false}
     steps:
       - uses: actions/checkout@v4
@@ -212,7 +212,7 @@ jobs:
       - run: pip install -r requirements.txt
       - name: quotes around match start for derivative markets
         continue-on-error: true
-        run: python scrapers/kalshi_prematch.py --shard ${{ matrix.shard }} --shards 3 --max-minutes 170
+        run: python scrapers/kalshi_prematch.py --shard ${{ matrix.shard }} --shards 6 --max-minutes 170
       - name: commit
         if: always()
         run: .github/commit.sh "data/raw/kalshi/prematch data/raw/kalshi/prematch_done_${{ matrix.shard }}.csv" kalshi-prematch-${{ matrix.shard }}

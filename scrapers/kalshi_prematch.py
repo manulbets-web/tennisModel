@@ -74,8 +74,8 @@ def main() -> None:
     ap.add_argument("--max-minutes", type=float, default=120)
     ap.add_argument("--per-s", type=float, default=10)
     ap.add_argument("--workers", type=int, default=10)
-    ap.add_argument("--since", default="2026-06-18",
-                    help="only matches that ended on or after this day (older candles answered very slowly on 17 Dec 2026)")
+    ap.add_argument("--since", default="",
+                    help="only matches that ended on or after this day")
     a = ap.parse_args()
     t0 = time.time()
     todo = plan()

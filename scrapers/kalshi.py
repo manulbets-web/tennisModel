@@ -356,7 +356,7 @@ def _cv(c: dict, side: str, f: str) -> float:
 
 # Candles of historical-tier markets fetched before this time were read with the live field
 # names and came back empty; they are fetched again.
-HIST_FIELDS_FIXED = "20261217T163000"
+HIST_FIELDS_FIXED = "20261217T150102"
 
 
 def _candles(sess, rate: Rate, r, start: int, end: int, period: int, hist: bool) -> list[dict]:
