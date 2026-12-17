@@ -75,7 +75,7 @@ def _psd2(h):
 
 @njit(cache=True)
 def _ll(th, ga, gb, nsets, best_of, fmt):
-    return loglik_sets(0.5 * (th[1] + th[0]), 0.5 * (th[1] - th[0]), ga, gb, nsets, best_of, fmt)
+    return loglik_sets(0.5 * (th[1] + th[0]), 0.5 * (th[1] - th[0]), ga, gb, nsets, best_of, fmt, 0.0)
 
 
 @njit(cache=True)

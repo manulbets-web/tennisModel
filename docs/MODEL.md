@@ -74,15 +74,24 @@ Hyperparameters (12 per tour) maximise the one-step-ahead log evidence on 2020-2
 
 ## 4. Market layer: pin to the moneyline
 
+    m'      = expit(beta[level] * logit m)                         calibrated price
     sigma_i = base[surface, level] + lam (sigma_filter_i - base[surface, level]) + shift[level]
-    delta_i : solved so that E[match win] = de-vigged moneyline
+    delta_i : solved so that E[match win] = m'
     delta ~ N(delta_i, sd_pin[level]^2),   sigma ~ N(sigma_i, sd_sig^2)
+    after each set, the set's winner gets +carry on delta for the next set
 
-`sd_pin` is what the price does not know about the match: the day's form plus the market's own
-uncertainty about the players. It is larger than the filter's `q_delta` for that reason. The
-derivative distribution is the scoring model averaged over both spreads (9 x 5 Gauss-Hermite
-nodes). The 8 parameters are fitted by maximum likelihood of the observed set scores on
-2021-2024 and then frozen: `models/pin_<tour>.json`.
+* `beta` corrects the price itself. Favourites win more often than a proportionally de-vigged
+  price says (Pinnacle, 2025 on: priced 0.93, won 0.96), so `beta > 1`. It is fitted on match
+  winners alone, per source of the price: Pinnacle here, Kalshi's mid separately.
+* `sd_pin` is what the price does not know about the match: the day's form plus the market's own
+  uncertainty about the players.
+* `carry` is state dependence: the player who won the last set is a little stronger in the next.
+* The derivative distribution is the scoring model averaged over both spreads (9 x 5
+  Gauss-Hermite nodes).
+
+`beta` (3 values) by logistic regression on 2021-2024 match winners; the other 9 parameters by
+maximum likelihood of the observed set scores on 12,000 matches from 2021-2024; then frozen:
+`models/pin_<tour>.json` (`v3`; `v1` and `v2` are the earlier versions, kept for comparison).
 
 ## 5. Identifiability
 
@@ -96,17 +105,25 @@ nodes). The 8 parameters are fitted by maximum likelihood of the observed set sc
   predicts; it is not read as "conditions at Challengers".
 * **`d` from scores alone.** Identified only through the shape of set scores (7-6 against 6-2),
   so it is weak per match. `sd_d_day` is small, so statistics up to June 2026 still anchor it.
-* **`sd_pin` versus point dependence.** A wider spread of `delta` and momentum within a match
-  both produce more straight-set results than independent points. The data cannot separate them
-  and the model does not try: `sd_pin` absorbs both.
+* **`sd_pin` versus `carry`.** Both produce more straight-set results than independent points,
+  but they are separable: a wider `sd_pin` makes every set more lopsided, the first included;
+  `carry` leaves the first set alone and only makes the next set go the same way. The first
+  version had `sd_pin` alone and made first sets too lopsided (6-0 to 6-2 either way: 31.2%
+  modelled, 29.5% played) while still producing too few straight-set matches. That pattern is
+  what identifies `carry`.
+* **`beta` versus `sd_pin`.** A favourite who wins more often than the price says looks, in set
+  scores, like extra lopsidedness for heavy favourites only. `beta` is fitted first, on match
+  winners, so the set scores cannot push it around.
 * **`lam`.** If the filter's styles were noise, `lam` would fit to 0. Its fitted value and the
   out-of-sample gain of "style" over "flat" are the test of whether `d` is real.
 
 ## 6. Assumptions that are known to be wrong, and where the error goes
 
-* Points are not independent (server pressure, momentum). Absorbed by `sd_pin`.
+* Points are not independent within a set (server pressure, big points). Absorbed by `sd_pin`;
+  dependence between sets is `carry`.
 * No matchup effects beyond serve against return (handedness, height). Not modelled.
-* One `sd_pin` per level, the same for a 1.05 favourite and a coin flip. Not checked yet.
+* One `sd_pin` per level, the same for a 1.05 favourite and a coin flip. After the price
+  calibration the fit by price is close (section 7), so this is left alone.
 * Retirements: completed matches only. Kalshi and Novig settle retirements by their own rules,
   so a retirement hazard has to be added before live use.
 * Men's best-of-five (Slam main draws) is supported by the scoring code but left out of the
@@ -114,66 +131,3 @@ nodes). The 8 parameters are fitted by maximum likelihood of the observed set sc
 * The Pinnacle close in the Valuebetennis file has no timestamp; it is treated as the last
   pre-match price.
 
-## 7. First results (17 Dec 2026)
-
-Fitted values: `models/filter_<tour>.json`, `models/pin_<tour>.json`. Full tables:
-`reports/derivs_atp.md`, `reports/derivs_wta.md`. All numbers below are on matches the
-pinning layer never saw (2025 on), best of three, with a Pinnacle close and a completed score:
-46,090 men's and 32,285 women's matches.
-
-**Filter.** Tuned values, men / women: `sd_a_day` 0.0085 / 0.0113, `sd_d_day` 0.0036 / 0.0015,
-`q_delta` 0.23 / 0.28, `q_sigma` 0.05 / 0.06, `kappa` 1.30 / 1.20. Nelder-Mead was stopped
-after 176 (men) and 131 (women) evaluations; the last improvements were in the fourth decimal.
-
-**Independent points at the price-implied strengths is badly wrong.** It predicts 24.2 games
-a match for men where 22.3 were played (women 23.6 against 21.3), and too few straight-set
-results. Spreading `delta` around the price fixes most of it: `sd_pin` fits to 0.29-0.35 (men)
-and 0.32-0.38 (women), largest at ITF, and the log likelihood of the full set scores improves
-by 0.08 (men) and 0.11-0.12 (women) per match out of sample (standard errors 0.003-0.005).
-
-**Player style is real for men, small for women.** `lam` fits to 0.92 (men) and 1.08 (women),
-so the filter's styles are used at close to face value. Out-of-sample gain in log likelihood
-per match from adding them:
-
-| | 2025 to June 2026 (state 16 days old) | After June 2026 (live, scores-only updates) |
-|---|---:|---:|
-| Men, all | +0.011 (se 0.001) | +0.015 (0.001) |
-| Men, tour | +0.027 (0.003) | +0.029 (0.005) |
-| Men, Challenger | +0.016 (0.002) | +0.015 (0.002) |
-| Men, ITF | +0.000 (0.002) | +0.014 (0.002) |
-| Women, all | +0.003 (0.0005) | +0.001 (0.0005) |
-| Women, tour | +0.005 (0.002) | +0.005 (0.003) |
-
-Nearly all of it lands in game totals and big handicaps (men, live period: log loss on
-over 20.5 games 0.6664 to 0.6630; favourite -5.5 games 0.5979 to 0.5937). First set and set
-score depend on the price almost alone.
-
-**Updating from scores only has not hurt yet.** The gain after June 2026, when no match has
-statistics, is as large as before it.
-
-**Known misfit, not yet fixed.** The fitted model still makes matches slightly too long and
-too close, and more so for heavy favourites (men and women, 2025 on, style variant):
-
-| Favourite's price | Men: straight sets actual / model | Men: games actual / model | Women: straight sets actual / model | Women: games actual / model |
-|---|---:|---:|---:|---:|
-| 0.5-0.6 | 0.622 / 0.600 | 23.12 / 23.44 | 0.636 / 0.621 | 22.16 / 22.37 |
-| 0.6-0.7 | 0.637 / 0.618 | 22.85 / 23.14 | 0.655 / 0.639 | 21.79 / 22.06 |
-| 0.7-0.8 | 0.690 / 0.659 | 21.98 / 22.41 | 0.691 / 0.678 | 21.14 / 21.36 |
-| 0.8-0.9 | 0.763 / 0.723 | 20.60 / 21.25 | 0.766 / 0.740 | 19.89 / 20.26 |
-| 0.9-1.0 | 0.874 / 0.824 | 18.32 / 19.27 | 0.874 / 0.842 | 17.56 / 18.27 |
-
-Over-21.5 probabilities are 1 to 6 points too high for the same reason, and calibration slopes
-on totals are 1.1-1.4. One Gaussian `sd_pin` per level cannot produce both the straight-set
-rate and the set scores. Candidates, in order of cost: a spread that widens with the price; a
-heavier-tailed spread; a carry-over from one set to the next. Until one of them closes the gap
-the totals are not fit to bet from.
-
-**The filter's own match-winner price loses to Pinnacle**, as expected: log loss 0.575 against
-0.549 (men) and 0.553 against 0.533 (women) after June 2026.
-
-## 8. What has not been done
-
-* No comparison with Kalshi or Novig derivative prices yet. Everything above is model against
-  results, not model against a market.
-* Best-of-five, retirements and Kalshi/Novig settlement rules (section 6).
-* Tournament speed (a court-level term in `sigma`) and indoor/outdoor.
