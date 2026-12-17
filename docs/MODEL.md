@@ -131,3 +131,71 @@ maximum likelihood of the observed set scores on 12,000 matches from 2021-2024; 
 * The Pinnacle close in the Valuebetennis file has no timestamp; it is treated as the last
   pre-match price.
 
+## 7. Results against match results (17 Dec 2026)
+
+Fitted values: `models/filter_<tour>.json`, `models/pin_<tour>.json`. Full tables:
+`reports/derivs_atp.md`, `reports/derivs_wta.md`. Everything below is on matches the pinning
+layer never saw (2025 on), best of three, with a Pinnacle close and a completed score: 46,090
+men's and 32,285 women's matches. "Lagged" is 2025 to June 2026 with each player's state 16 days
+old; "live" is after June 2026 with the state just before the match and scores-only updates.
+
+**Filter.** Tuned values, men / women: `sd_a_day` 0.0085 / 0.0113, `sd_d_day` 0.0036 / 0.0015,
+`q_delta` 0.23 / 0.28, `q_sigma` 0.05 / 0.06, `kappa` 1.30 / 1.20. Nelder-Mead was stopped
+after 176 (men) and 131 (women) evaluations; the last improvements were in the fourth decimal.
+
+**Pinning layer, three versions.** Log likelihood of the full set scores per match, gain over
+the previous version (standard error):
+
+| | Men lagged | Men live | Women lagged | Women live |
+|---|---:|---:|---:|---:|
+| v1 over independent points: spread around the price, level shifts, player styles | +0.091 | +0.098 | +0.110 | +0.120 |
+| v2 over v1: set-to-set carry-over | +0.0027 (0.0006) | +0.0027 (0.0008) | +0.0024 (0.0005) | +0.0034 (0.0007) |
+| v3 over v2: calibrated price | +0.0022 (0.0004) | +0.0020 (0.0006) | +0.0015 (0.0005) | +0.0004 (0.0008) |
+
+v3 parameters, men / women: `beta` 1.19, 1.12, 1.06 / 1.23, 1.14, 1.11 (ITF, Challenger, tour);
+`sd_pin` 0.28, 0.23, 0.25 / 0.32, 0.29, 0.28; `carry` 0.062 / 0.046; `lam` 1.00 / 1.06;
+`sd_sig` 0.26 / 0.01.
+
+**What the first version got wrong, and where it stands now** (2025 on, by the favourite's
+de-vigged price; actual / v1 / v3):
+
+| Favourite | Men: straight sets | Men: games | Women: straight sets | Women: games |
+|---|---:|---:|---:|---:|
+| 0.5-0.6 | 0.622 / 0.600 / 0.618 | 23.12 / 23.44 / 23.32 | 0.636 / 0.621 / 0.634 | 22.16 / 22.37 / 22.34 |
+| 0.6-0.7 | 0.637 / 0.618 / 0.639 | 22.85 / 23.14 / 22.96 | 0.655 / 0.639 / 0.656 | 21.79 / 22.06 / 21.95 |
+| 0.7-0.8 | 0.690 / 0.659 / 0.687 | 21.98 / 22.41 / 22.11 | 0.691 / 0.678 / 0.703 | 21.14 / 21.36 / 21.10 |
+| 0.8-0.9 | 0.763 / 0.723 / 0.756 | 20.60 / 21.25 / 20.80 | 0.766 / 0.740 / 0.773 | 19.89 / 20.26 / 19.82 |
+| 0.9-1.0 | 0.874 / 0.824 / 0.858 | 18.32 / 19.27 / 18.71 | 0.874 / 0.842 / 0.876 | 17.56 / 18.27 / 17.69 |
+
+Two separate faults were behind the first version's bias. Within a match, sets go the same way
+more often than a spread of strength alone allows (fixed by `carry`). And heavy favourites
+simply win more often than the de-vigged price says, which the model had been reading as a
+scoring problem (fixed by `beta`).
+
+**Calibration by market, live period, v3** (happened / model, calibration slope):
+
+| Market | Men | Women |
+|---|---:|---:|
+| Straight sets | 0.678 / 0.684, 1.11 | 0.702 / 0.707, 0.91 |
+| Favourite 2-0 | 0.515 / 0.523, 1.03 | 0.539 / 0.554, 0.95 |
+| Over 20.5 games | 0.499 / 0.491, 1.09 | 0.422 / 0.423, 0.96 |
+| Over 22.5 games | 0.383 / 0.378, 1.11 | 0.330 / 0.328, 0.93 |
+| Favourite -3.5 games | 0.573 / 0.575, 1.03 | 0.612 / 0.623, 0.98 |
+| Total games (mean) | 22.04 / 22.01 | 20.94 / 20.97 |
+
+Slopes were 1.1 to 1.4 in v1. What is left: men's totals are still slightly under-dispersed
+(slopes 1.08-1.16), women's favourites cover handicaps about 1 point less often than modelled,
+and in the lagged period men's ITF matches come out 0.5 games shorter than modelled (21.60
+against 22.14), which is the period when ITF serve statistics first appear in the data.
+
+**Player style is real for men, small for women** (tested on v1: gain in log likelihood per
+match from adding styles, out of sample): men +0.011 lagged and +0.015 live (se 0.001), most at
+tour level (+0.027, +0.029) and Challengers (+0.016, +0.015); women +0.003 and +0.001. `lam`
+stays at 1.00 / 1.06 in v3, so the filter's styles are used at face value. Nearly all of the
+gain is in game totals and large handicaps.
+
+**Updating from scores only has not hurt yet.** Every gain above is as large in the live period,
+when no match has statistics, as before it.
+
+**The filter's own match-winner price loses to Pinnacle**, as expected: log loss 0.575 against
+0.549 (men) and 0.553 against 0.533 (women) in the live period.

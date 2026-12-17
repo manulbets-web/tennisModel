@@ -81,10 +81,14 @@ def main() -> None:
     out = RAW / "prematch"
     out.mkdir(parents=True, exist_ok=True)
     done_path = RAW / f"prematch_done_{a.shard}.csv"
+    # done = markets whose rows are in a saved part, plus those fetched with no rows. (A run that
+    # is stopped can have listed a market in the done file before its part was written.)
     done = set()
+    for f in out.glob("*.parquet"):
+        done |= set(pd.read_parquet(f, columns=["ticker"]).ticker.unique())
     for f in RAW.glob("prematch_done_*.csv"):
         dd = pd.read_csv(f, dtype={"error": str})
-        done |= set(dd.ticker[dd.error.isna() | (dd.error == "")])
+        done |= set(dd.ticker[(dd.error.isna() | (dd.error == "")) & (dd.n == 0)])
     todo = todo[~todo.ticker.isin(done)].sort_values("end", ascending=False)
     cutoff = json.loads((RAW / "cutoff.json").read_text())
     mcut = pd.Timestamp(cutoff.get("market_settled_ts") or "1970-01-01T00:00:00Z")
