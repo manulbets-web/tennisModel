@@ -51,6 +51,17 @@ games, game spread, total sets, set spread and one side of the winner market.
 
 ## Novig
 
+### Past markets by name (`scrapers/novig_history.py`)
+
+`GET /v3/history/markets/{marketId}` and `/v3/history/events/{eventId}` on api.novig.com give the
+description, type, line, start, status and each outcome's name and result for any market, open
+or settled. Requests are signed with a Novig API key (NOVIG-V3 scheme). The job reads a
+read-only key from the repository secrets `NOVIG_KEY_ID` and `NOVIG_PRIVATE_KEY`, looks up every
+marketId in the trade files (most recently traded first), then their events, and keeps the
+answers as given plus tidy tables in `data/raw/novig/history/`. Novig sometimes refuses a
+runner's network region (HTTP 451); the job then stops and the next run carries on.
+
+
 * Trade files: `data.novig.com/reporting/trade-data/<day>/trades.csv`, from 3 Aug 2026.
   Columns: timestamp, outcomeId, marketId, contractSeries, league, marketType,
   tradeType, legs, cost, qty, side (TAKER / MAKER rows for each fill). Price = cost / qty

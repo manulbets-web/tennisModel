@@ -73,11 +73,13 @@ Where it stands (17 Dec 2026):
 * Against Kalshi (4,180 tour-level matches, 17,756 quoted set and game markets, 2026): the
   model reproduces Kalshi's prices to within the bid-ask spread, Kalshi's are slightly better,
   and taking quotes on the model's disagreements lost about 5%. No edge to bet yet.
-* Novig cannot be tested until its catalog snapshots accumulate.
+* Novig: past markets can be named through its signed history API (`novig_history` job). That
+  needs the read-only Novig key in this repository's secrets, which is not there yet.
 
 ## Next steps
 
 1. The maker side on Kalshi (posting is free on these markets), from the trade data.
-2. Novig set and game markets, once a week or two of catalog snapshots exists.
+2. Novig set and game markets: add the key, run `novig_history` (about three hours for the
+   48,741 markets traded so far), then the same comparison as for Kalshi.
 3. Challenger and ITF derivative markets as they build up (Kalshi listed them from 24 Nov).
 4. The tour-level residual (too few games), retirement rules, best of five, tournament speed.

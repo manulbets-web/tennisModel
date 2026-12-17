@@ -270,10 +270,12 @@ be tested yet (below).
 
 ## 9. What has not been done
 
-* **Novig.** Its trade files carry no names or lines, and its catalog lists only open markets,
-  so past set and game markets cannot be identified. The first catalog snapshot is from
-  17 December 2026; a comparison becomes possible as snapshots and the next days' trade files
-  accumulate (each manual `novig` run adds both).
+* **Novig.** Its trade files carry no names or lines and its public catalog lists only open
+  markets, but its signed history API names any past market (`scrapers/novig_history.py`, the
+  route first used for NHL props in manulbets-web/goalie_saves). 48,741 tennis markets are
+  waiting to be looked up (19,972 totals, 17,180 game spreads, 6,283 moneylines, 5,306 set
+  markets). It needs the read-only Novig key as the repository secrets `NOVIG_KEY_ID` and
+  `NOVIG_PRIVATE_KEY`; on 17 December 2026 they were not set in this repository.
 * The maker side on Kalshi, from the trade data.
 * The tour-level residual: too few games, margins too wide. Candidates: a carry-over and a
   spread per level rather than shared; a tournament-speed term.
