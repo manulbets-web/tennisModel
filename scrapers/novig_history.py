@@ -144,22 +144,28 @@ def read_raw(kind: str) -> list[dict]:
 
 
 def tidy() -> dict:
-    ms = {m.get("marketId") or m.get("id"): m for m in read_raw("markets")}
+    """Rebuild the tidy tables from every saved answer.
+
+    Outcome status is WIN, LOSS, TBD, or a number between 0 and 1 when the market was voided and
+    paid at a fair value (the market's `voids` field says how voids are settled)."""
+    ms = {m.get("marketId"): m for m in read_raw("markets")}
     mrows, orows = [], []
     for mid, m in ms.items():
         outs = m.get("outcomes") or []
-        mrows.append({"market_id": mid, "event_id": m.get("eventId") or (m.get("event") or {}).get("eventId"),
-                      "market_type": m.get("marketType") or m.get("type"), "description": m.get("description"),
-                      "strike": m.get("strike"), "starts_utc": iso_ms(m.get("startsTs")), "status": m.get("status"),
-                      "voids": m.get("voids"), "n_outcomes": len(outs)})
+        fee = m.get("fee") or {}
+        mrows.append({"market_id": mid, "event_id": m.get("eventId"), "market_type": m.get("marketType"),
+                      "description": m.get("description"), "strike": m.get("strike"), "status": m.get("status"),
+                      "settled_utc": iso_ms(m.get("settledTs")), "voids": m.get("voids"),
+                      "fee_charged": fee.get("charged"), "fee_pregame": (fee.get("preGame") or {}).get("coefficient"),
+                      "fee_live": (fee.get("live") or {}).get("coefficient"), "n_outcomes": len(outs)})
         for k, o in enumerate(outs):
-            orows.append({"outcome_id": o.get("outcomeId") or o.get("id"), "market_id": mid, "index": o.get("index", k),
-                          "name": o.get("name") or o.get("description"), "status": o.get("status"),
-                          "competitor_id": (o.get("competitor") or {}).get("id") if isinstance(o.get("competitor"), dict) else o.get("competitorId")})
-    es = {e.get("eventId") or e.get("id"): e for e in read_raw("events")}
+            orows.append({"outcome_id": o.get("outcomeId"), "market_id": mid, "index": k, "name": o.get("name"),
+                          "side": o.get("side"), "status": o.get("status"), "subject_id": o.get("subjectId")})
+    es = {e.get("eventId"): e for e in read_raw("events")}
     erows = [{"event_id": eid, "description": e.get("description"), "league": e.get("league"), "sport": e.get("sport"),
-              "starts_utc": iso_ms(e.get("startsTs")), "status": e.get("status"), "sr_id": (e.get("ids") or {}).get("sr", ""),
-              "oo_id": (e.get("ids") or {}).get("oo", "")} for eid, e in es.items()]
+              "starts_utc": iso_ms(e.get("startsTs")), "status": e.get("status"),
+              "home_id": (e.get("game") or {}).get("homeCompetitorId"), "away_id": (e.get("game") or {}).get("awayCompetitorId"),
+              "sr_id": (e.get("ids") or {}).get("sr", "")} for eid, e in es.items()]
     for name, rows in (("markets", mrows), ("outcomes", orows), ("events", erows)):
         if rows:
             pd.DataFrame(rows).to_csv(OUT / f"{name}.csv.gz", index=False, compression="gzip")
