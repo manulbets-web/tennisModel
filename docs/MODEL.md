@@ -354,3 +354,21 @@ What this says:
 * The tour-level residual: too few games, margins too wide. Candidates: a carry-over and a
   spread per level rather than shared; a tournament-speed term.
 * Best-of-five, retirements, and Kalshi/Novig settlement rules for unfinished matches.
+
+## 11. Decision (18 December 2026): parked
+
+Three independent tests give the same answer. Against results the model is calibrated; against
+Kalshi's quotes and against Novig's trades it is level with the market or slightly behind, and
+its disagreements carry little or no information. On Novig the pre-match set and game markets
+are fair to both sides: takers +0.1% on $6.9 million, with no cut by market, level, timing or
+stake size distinguishable from zero. So there is no evidence of an edge for a taker or for a
+maker, and the remaining modelling work (the tour-level totals bias) would bring the model to
+the market price rather than past it.
+
+The structural reason: these prices are close to a deterministic function of one sharp, liquid
+moneyline, computed by the same kind of point-level model built here. An edge needs information
+the price does not already carry, and a derivative of a sharp line carries almost none.
+
+What the tests cannot rule out: an edge smaller than about 2 to 3%; in-play; Challenger and ITF
+markets once they have volume. The README lists what would reopen the project and how to rerun
+everything.

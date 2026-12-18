@@ -5,10 +5,58 @@ point-level Markov model (serve hold → games → sets → match, reusing the
 DartsModel engine) price match winners, game handicaps and total games better
 than the exchanges do?
 
+## Status: parked on 18 December 2026
+
+The question was whether a point-level model can price tennis set and game markets better than
+Kalshi and Novig do. The answer, on 2026 data, is no, and the project stops here rather than
+being tuned further. Nothing runs on a schedule.
+
+What was found (details in [docs/MODEL.md](docs/MODEL.md), sections 7 to 9):
+
+* **Against results** (78,000 matches priced off the Pinnacle close): the model is calibrated
+  to within a point or two in most markets.
+* **Against Kalshi** (4,180 tour-level matches, 17,756 quoted markets): Kalshi's prices are
+  slightly better than the model's, and taking quotes on the model's disagreements lost about 5%.
+* **Against Novig** (2,943 matches, 88,942 pre-match trades, $6.9 million staked): takers
+  returned +0.1% (95% CI -2.7 to +2.6), so the prices are fair to both sides, makers included,
+  and following the model's disagreements did not pay.
+* The model's one consistent disagreement with both markets (too few games at tour level) is
+  its own error. Fixing it would move the model toward the market price, not past it.
+
+Why stop: set and game prices are close to a formula applied to one sharp, liquid moneyline,
+and the exchanges already price them that way. There is little information left to bring.
+
+What would reopen it:
+
+* Challenger and ITF set and game markets growing into real volume. Kalshi listed Challenger
+  set winners only from 24 November 2026; on Novig, Challenger makers were at +3.2% on $776,000
+  staked, which is not distinguishable from zero.
+* In-play trading, which nothing here tests.
+* A source of information the moneyline does not carry (injury and fatigue, conditions).
+
+State of the data (all in `data/raw/`, complete to the dates shown):
+
+| What | Through | Size |
+|---|---|---:|
+| Kalshi trades as one-minute bars, 201,596 markets | 17 Dec 2026 | 293 MB |
+| Kalshi winner-market candles, hourly and last six hours | 17 Dec 2026 | 130 MB |
+| Kalshi quotes around the start for set and game markets | 16 Dec 2026 | 67 MB |
+| Novig trades, 136 days | 16 Dec 2026 | 58 MB |
+| Novig market names, lines and results, 48,659 markets | 16 Dec 2026 | 12 MB |
+| Valuebetennis results with Pinnacle odds | 17 Dec 2026 | 19 MB |
+
+To pick it up again: run the `collect` workflow by hand for the sources wanted (each job
+carries on from where it stopped), then `scripts/validate_derivs.py`, `scripts/compare_kalshi.py`
+and `scripts/compare_novig.py`. Open ends: the Novig name lookups need the read-only key as
+this repository's secrets `NOVIG_KEY_ID` and `NOVIG_PRIVATE_KEY` (the December 2026 lookups ran
+from manulbets-web/goalie_saves, which has them); best of five, retirements and settlement
+rules for unfinished matches are not modelled.
+
 ## Step 1: data
 
 All collection runs on GitHub Actions (`.github/workflows/collect.yml`) and
-commits to `data/raw/`. No API keys. Details and caveats: `docs/DATA_SOURCES.md`.
+commits to `data/raw/`. No API keys except for the Novig name lookups. Details and caveats:
+`docs/DATA_SOURCES.md`.
 
 | Source | What | Where |
 |---|---|---|
