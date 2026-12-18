@@ -39,7 +39,7 @@ RAW = pathlib.Path("data/raw/novig")
 HIST = RAW / "history"
 ML_WINDOW_H = 4          # moneyline: trades in the last hours before the start
 TRADE_WINDOW_H = 12      # derivative trades counted from this long before the start
-ROUND_RX = re.compile(r"\s+(Round of \d+|Round \d+|\d(st|nd|rd|th) Round|Quarter-?finals?|Semi-?finals?|Finals?|Qualif\w*.*|Group.*|Third Place.*)\s*$", re.I)
+ROUND_RX = re.compile(r"\s+(Round of \d+|(\d(st|nd|rd|th) )?Qualifying Round|Qualification|Quarter-?finals?|Semi-?finals?|Finals?|N/A)\s*$", re.I)
 DERIV = ["FIRST_SET_MONEYLINE", "SPREAD", "TOTAL", "SET_SPREAD", "TOTAL_SETS"]
 
 
@@ -221,10 +221,20 @@ def main():
 
     report = {"variant": a.variant, "events": int(len(e)), "linked": int(len(lk)), "events_priced": int(len(mlp)),
               "ml_slope": b, "ml_ll_raw": ll_raw, "ml_ll_cal": ll_cal, "voided_rows": n_void,
-              "date_range": [str(d.timestamp.min())[:10], str(d.timestamp.max())[:10]], "takers": [], "model": [], "markets": []}
+              "date_range": [str(d.timestamp.min())[:10], str(d.timestamp.max())[:10]], "takers": [], "model": [], "markets": [],
+              "taker_trades": int(len(tk)), "markets_traded": int(tk.marketId.nunique()), "events_traded": int(tk.event_id.nunique()),
+              "model_edge_share": {"taker_over_2c": float((tk.edge > 0.02).mean()), "maker_over_2c": float((mkr.edge > 0.02).mean())},
+              "model_minus_price_by_side": {k: float(g.edge.mean()) for k, g in tk.groupby("o_side")}}
     for label, df in [("all", tk)] + [(k, tk[tk.market_type == k]) for k in DERIV] + \
             [("ITF", tk[tk.level == 0]), ("Challenger", tk[tk.level == 1]), ("tour", tk[tk.level == 2]),
-             ("last hour", tk[tk.mins_before <= 60]), ("earlier", tk[tk.mins_before > 60])]:
+             ("last hour", tk[tk.mins_before <= 60]), ("earlier", tk[tk.mins_before > 60]),
+             ("men", tk[tk.tour == "atp"]), ("women", tk[tk.tour == "wta"]),
+             ("stake under $25", tk[tk.cost < 25]), ("stake $25 to $250", tk[(tk.cost >= 25) & (tk.cost < 250)]),
+             ("stake $250 or more", tk[tk.cost >= 250]),
+             ("price under 0.35", tk[tk.price < 0.35]), ("price 0.35 to 0.65", tk[(tk.price >= 0.35) & (tk.price <= 0.65)]),
+             ("price over 0.65", tk[tk.price > 0.65]),
+             ("game spread, last hour", tk[(tk.market_type == "SPREAD") & (tk.mins_before <= 60)]),
+             ("total games, last hour", tk[(tk.market_type == "TOTAL") & (tk.mins_before <= 60)])]:
         r = roi_block(df, label)
         if r:
             report["takers"].append(r)

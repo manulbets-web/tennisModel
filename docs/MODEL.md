@@ -266,16 +266,90 @@ What this says:
 Limits of this test: quote sizes are not in the data; only the taker side is tested (posting is
 free on these series, and a maker's result depends on who fills the order, which needs the
 trade data); Challenger and ITF derivative markets are too new to say anything; Novig cannot
-be tested yet (below).
+is tested separately (section 9).
 
-## 9. What has not been done
+## 9. Against what traded on Novig (18 Dec 2026)
 
-* **Novig.** Its trade files carry no names or lines and its public catalog lists only open
-  markets, but its signed history API names any past market (`scrapers/novig_history.py`, the
-  route first used for NHL props in manulbets-web/goalie_saves). 48,741 tennis markets are
-  waiting to be looked up (19,972 totals, 17,180 game spreads, 6,283 moneylines, 5,306 other
-  markets, mostly set markets). It needs the read-only Novig key as the repository secrets `NOVIG_KEY_ID` and
-  `NOVIG_PRIVATE_KEY`; on 17 December 2026 they were not set in this repository.
+`scripts/compare_novig.py`, full tables in `reports/novig_derivs.md`, rows in
+`data/derived/novig_deriv_trades.csv.gz`.
+
+Data. Novig's trade files carry no names, and its public catalog lists only open markets, but its
+signed history API names any past market and gives each outcome's result
+(`scrapers/novig_history.py`). All 48,741 tennis markets in the trade files were looked up
+(48,659 answered) with the read-only key held by manulbets-web/goalie_saves, from a temporary
+branch there that has since been deleted: 19,937 totals, 17,149 game spreads, 6,279 moneylines,
+1,974 set spreads, 1,651 first-set winners, 1,467 total sets, and 6,291 matches.
+
+Setup. Novig has no quote history, so the test uses trades. Every pre-match trade is a taker
+buying one outcome at the traded price from a maker; pre-match taking is fee-free on tennis.
+5,135 of the 6,291 matches link to a Valuebetennis match the model can price (completed,
+best of three, Pinnacle close present; retirements are therefore not in the test); 3,075 had at
+least $200 of moneyline trades in the last four hours before the start. Their stake-weighted
+moneyline price, with one calibration slope (1.066), is the model's input. That leaves 88,942
+pre-match straight trades on 15,114 set and game markets of 2,943 matches, 2026-08-04 to
+2026-12-16, tour level and Challengers.
+
+**What takers made** (the maker's return on the same stakes is the opposite sign; 95% CI with
+matches resampled):
+
+| Trades | Count | Staked by takers | Takers' return on stake |
+|---|---:|---:|---:|
+| All | 88,942 | $6,909,072 | +0.1% (-2.7 to +2.6) |
+| Game spread | 37,282 | $3,464,495 | -2.9% (-7.0 to +1.1) |
+| Total games | 38,612 | $2,479,511 | +4.1% (-0.6 to +9.4) |
+| Set spread | 7,178 | $599,549 | -0.1% (-7.1 to +7.1) |
+| First set | 3,258 | $233,031 | -0.7% (-9.1 to +7.8) |
+| Total sets | 2,612 | $132,486 | +5.9% (-9.3 to +19.8) |
+| Tour level | 72,606 | $6,133,337 | +0.5% (-2.9 to +3.3) |
+| Challenger | 16,336 | $775,736 | -3.2% (-8.6 to +2.2) |
+| Men | 55,029 | $4,122,865 | +1.8% (-1.6 to +5.3) |
+| Women | 33,913 | $2,786,207 | -2.3% (-7.2 to +1.8) |
+| Last hour before the start | 24,365 | $2,491,117 | -2.7% (-7.1 to +1.8) |
+| Earlier | 64,577 | $4,417,955 | +1.7% (-1.1 to +5.0) |
+| Stake under $25 | 55,794 | $523,503 | -0.4% (-2.6 to +1.8) |
+| Stake $25 to $250 | 27,436 | $2,427,660 | -0.5% (-2.5 to +1.7) |
+| Stake $250 or more | 5,712 | $3,957,910 | +0.6% (-3.8 to +4.7) |
+
+**The traded price against the model, per market** (stake-weighted traded price; disagreement
+slope as in section 8):
+
+| Markets | Count | Log loss traded price | Log loss model | Disagreement slope (95% CI) |
+|---|---:|---:|---:|---:|
+| All | 15,105 | 0.6758 | 0.6776 | 0.27 (-0.03 to 0.57) |
+| Game spread | 5,735 | 0.6808 | 0.6803 | 0.54 (0.16 to 0.99) |
+| Total games | 6,251 | 0.6847 | 0.6888 | 0.12 (-0.20 to 0.40) |
+| Set spread | 1,230 | 0.6400 | 0.6388 | 0.81 (-0.03 to 1.62) |
+| First set | 992 | 0.6519 | 0.6569 | -0.36 (-1.42 to 0.74) |
+| Total sets | 897 | 0.6575 | 0.6575 | 1.60 (0.48 to 2.73) |
+
+**Trades where the model disagreed with the traded price by more than 2 cents** (return of the
+side the model favoured):
+
+| Trades | Count | Return on stake |
+|---|---:|---:|
+| Taker on the model's side, all | 22,385 | +0.8% (-9.7 to +11.3) |
+| Taker on the model's side, game spread | 10,335 | -6.1% (-18.2 to +4.9) |
+| Taker on the model's side, total games | 9,029 | +8.6% (-4.0 to +23.1) |
+| Maker on the model's side, all | 44,400 | -2.0% (-9.5 to +5.3) |
+| Maker on the model's side, game spread | 16,962 | -0.9% (-11.8 to +10.8) |
+| Maker on the model's side, total games | 20,665 | -3.6% (-15.1 to +6.5) |
+
+What this says:
+
+* **Neither side of Novig's pre-match set and game markets is making money off the other.**
+  Takers returned +0.1% on $6.9 million staked, and no cut by market, level, tour, timing or
+  stake size is distinguishable from zero. Big stakes did no better than small ones.
+* **The nearest thing to a pattern favours makers late**: in the last hour takers returned
+  -2.7% overall, -3.6% on game spreads and -4.5% on totals, but every interval includes zero.
+* **The model is level with the traded price** (log loss 0.6758 traded, 0.6776 model). It adds
+  something on game spreads (slope 0.54, interval above zero) and total sets, and is worse on total
+  games and first sets.
+* **Following the model's disagreements did not pay on either side.** On totals this is the
+  model's own bias again: its price for overs is 3.2 cents below what traded and for unders
+  2.6 cents above, the same too-few-games residual as in sections 7 and 8.
+
+## 10. What has not been done
+
 * The maker side on Kalshi, from the trade data.
 * The tour-level residual: too few games, margins too wide. Candidates: a carry-over and a
   spread per level rather than shared; a tournament-speed term.

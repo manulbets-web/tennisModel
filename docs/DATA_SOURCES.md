@@ -58,7 +58,12 @@ description, type, line, start, status and each outcome's name and result for an
 or settled. Requests are signed with a Novig API key (NOVIG-V3 scheme). The job reads a
 read-only key from the repository secrets `NOVIG_KEY_ID` and `NOVIG_PRIVATE_KEY`, looks up every
 marketId in the trade files (most recently traded first), then their events, and keeps the
-answers as given plus tidy tables in `data/raw/novig/history/`. Novig sometimes refuses a
+answers as given plus tidy tables in `data/raw/novig/history/`. Done on 18 Dec 2026 for all 48,741
+markets traded to 16 Dec (48,659 answered) and their 6,291 matches, run from a temporary
+branch of manulbets-web/goalie_saves because the key is in that repository's secrets, not this
+one's. To keep it current from here, the two secrets have to be added to this repository.
+Outcome status is WIN, LOSS, TBD, or a number between 0 and 1 when the market was voided and
+paid at fair value (3,540 outcomes). Novig sometimes refuses a
 runner's network region (HTTP 451); the job then stops and the next run carries on.
 
 

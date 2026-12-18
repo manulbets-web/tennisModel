@@ -17,6 +17,7 @@ commits to `data/raw/`. No API keys. Details and caveats: `docs/DATA_SOURCES.md`
 | Kalshi | every trade on settled markets as one-minute bars: count, contracts, VWAP, OHLC, contracts bought by yes-takers, largest trade (backfill running: tour and Challenger winners first, then ITF, then set/game markets) | `bars_1m/*.parquet`, `trades_done.csv` |
 | Kalshi | quotes: hourly yes bid/ask over each market's life, one-minute bid/ask for its last 6 hours (tour and Challenger winners; backfill running) | `candles_1h/`, `candles_1m_last/` |
 | Kalshi | one-minute quotes for the 6.5 hours up to the end of each match, for tour-level set, game and set-score markets and their match-winner market (44,322 markets, 6,296 matches, 2026) | `data/raw/kalshi/prematch/` |
+| Novig history API (signed) | names, lines and results of 48,659 past tennis markets and their 6,291 matches | `data/raw/novig/history/` |
 | Novig | every tennis trade since 3 Aug 2026 (taker and maker rows) | `data/raw/novig/trades/<day>.csv.gz` |
 | Novig | catalog snapshots: names, start times, lines, outcome ids and Sportradar ids of the markets open at each run | `data/raw/novig/catalog/*_seen.csv.gz`, `coverage.json` |
 | Jeff Sackmann's data (public mirror) | player bios, rankings, matches with serve/return stats to June 2026 (tour, Challenger, ITF); CC BY-NC-SA 4.0 | `data/raw/players/` |
@@ -63,6 +64,7 @@ python -m pytest tests
 ```
 python scripts/fit_indoor.py atp         # indoor-hard term -> models/pin_atp.json (v4)
 python scripts/compare_kalshi.py         # model against Kalshi's pre-match quotes -> reports/kalshi_derivs.md
+python scripts/compare_novig.py          # model against Novig's pre-match trades -> reports/novig_derivs.md
 ```
 
 Where it stands (17 Dec 2026):
@@ -73,13 +75,15 @@ Where it stands (17 Dec 2026):
 * Against Kalshi (4,180 tour-level matches, 17,756 quoted set and game markets, 2026): the
   model reproduces Kalshi's prices to within the bid-ask spread, Kalshi's are slightly better,
   and taking quotes on the model's disagreements lost about 5%. No edge to bet yet.
-* Novig: past markets can be named through its signed history API (`novig_history` job). That
-  needs the read-only Novig key in this repository's secrets, which is not there yet.
+* Against Novig (2,943 matches, 88,942 pre-match trades on set and game markets, $6.9 million
+  staked, Aug to Dec 2026): takers returned +0.1% (95% CI -2.7 to +2.6), so neither takers
+  nor makers are making money off the other; the model is level with the traded price and
+  following its disagreements did not pay.
 
 ## Next steps
 
 1. The maker side on Kalshi (posting is free on these markets), from the trade data.
-2. Novig set and game markets: add the key, run `novig_history` (about three hours for the
-   48,741 markets traded so far), then the same comparison as for Kalshi.
+2. The model's own tour-level bias on totals (too few games), which is where it disagrees
+   with both Kalshi and Novig and is wrong.
 3. Challenger and ITF derivative markets as they build up (Kalshi listed them from 24 Nov).
-4. The tour-level residual (too few games), retirement rules, best of five, tournament speed.
+4. Retirement rules, best of five, tournament speed.
